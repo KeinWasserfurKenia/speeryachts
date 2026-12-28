@@ -134,7 +134,10 @@ test('Werft mit Yachten lässt sich nicht löschen', async () => {
 });
 
 test('Impressum füllt sich aus den Einstellungen', async () => {
-  assert.match(await (await hole('/impressum')).text(), /Platzhalter/);
+  for (const p of ['/impressum', '/datenschutz']) {
+    const start = await (await hole(p)).text();
+    assert.match(start, /Tizian Speer[\s\S]*4020 Linz/, p); assert.doesNotMatch(start, /Platzhalter/, p);
+  }
   const { cookie, csrf } = await anmelden('10.1.1.5');
   await sende('/admin/einstellungen', { csrf, name: 'Testfirma', strasse: 'Weg 1', ort: '1010 Wien', land: 'Österreich', email: 'a@b.at', hoster: 'Oracle', behoerde: 'DSB', recht: 'at', frist: '5' }, { cookie });
   const t = await (await hole('/impressum')).text();

@@ -49,8 +49,8 @@ Das geht auch nachträglich.
 
 ### 5. Vor der Veröffentlichung
 
-Unter `/admin` bei **Impressum & Angaben** alles ausfüllen und Impressum und Datenschutz rechtlich prüfen lassen.
-Bis dahin stehen dort Platzhalter in eckigen Klammern.
+Impressum und Datenschutz sind vorausgefüllt. Unter `/admin` bei **Impressum & Angaben** lassen sie sich ändern. Beide Texte rechtlich prüfen lassen.
+Fehlt eine Pflichtangabe, steht dort ein Platzhalter in eckigen Klammern.
 
 ## Aktualisieren
 

@@ -48,6 +48,19 @@ const STUFEN = [`
     token TEXT PRIMARY KEY, admin_id INTEGER NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
     csrf TEXT NOT NULL, ablauf INTEGER NOT NULL
   );
+`, `
+  -- Angaben für Impressum und Datenschutz. Im Admin-Bereich bereits Ausgefülltes bleibt stehen.
+  INSERT INTO einstellungen (schluessel, wert) VALUES
+    ('name', 'Tizian Speer'),
+    ('strasse', 'Scharitzerstraße 31'),
+    ('ort', '4020 Linz'),
+    ('land', 'Österreich'),
+    ('email', 'tizian.speer@speer-yachts.com'),
+    ('recht', 'at'),
+    ('hoster', 'Oracle Austria GmbH, Wien (Oracle Cloud Infrastructure)'),
+    ('behoerde', 'Österreichische Datenschutzbehörde, Barichgasse 40–42, 1030 Wien'),
+    ('stand', '2026-12-28T12:00:00.000Z')
+  ON CONFLICT (schluessel) DO UPDATE SET wert = excluded.wert WHERE wert = '';
 `];
 
 export const jetzt = () => new Date().toISOString();
