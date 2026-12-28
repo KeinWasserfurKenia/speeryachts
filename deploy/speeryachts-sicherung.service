@@ -1,0 +1,13 @@
+[Unit]
+Description=Speer-Yachts Datenbank sichern
+
+[Service]
+Type=oneshot
+User=speeryachts
+Group=speeryachts
+EnvironmentFile=/etc/speeryachts.env
+ExecStart=/opt/speeryachts/node/bin/node /opt/speeryachts/app/bin/admin.js sichern /var/backups/speeryachts
+UMask=0027
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/speeryachts /var/backups/speeryachts

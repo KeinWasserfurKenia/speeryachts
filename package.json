@@ -1,0 +1,13 @@
+{
+  "name": "speeryachts",
+  "version": "1.0.0",
+  "description": "Speer-Yachts: Website, Datenbank und Admin-Bereich",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test"
+  }
+}

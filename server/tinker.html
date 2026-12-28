@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motoryacht Tinker · Speer-Yachts</title>
+<meta name="description" content="Ein Tag an Bord der Motoryacht Tinker, ein 36-Meter-Entwurf von Speer-Yachts: Renderings, Generalplan und technische Daten in zwei Varianten.">
+<link rel="icon" href="/static/img/icon.png">
+<link rel="stylesheet" href="/static/css/tinker.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="/" aria-label="Speer-Yachts, zur Startseite"><img src="/static/img/logo.png" alt=""><b>SPEER<i>—</i>YACHTS</b></a>
+  <nav class="day" id="day" aria-label="Tageszeiten"></nav>
+  <div class="ab" role="group" aria-label="Variante"><button data-v="A" aria-label="Variante A, Halbgleiter" title="Halbgleiter">A</button><button data-v="B" aria-label="Variante B, Verdränger" title="Verdränger">B</button></div>
+</header>
+
+<section class="full dawn" id="s0">
+  <img data-i="hero" alt="Die Yacht im ersten Morgenlicht auf ruhiger See">
+  <div class="txt"><div class="wrap"><span class="time">06:10</span><h1>Ein Tag an Bord</h1><p>Logbuch der Motoryacht Tinker, 36 Meter, ein Entwurf von Speer-Yachts, vom ersten Licht bis in die Nacht.</p></div></div>
+  <a class="port r" href="#s1"><img loading="lazy" data-i="bridge" alt=""><span><small>07:30</small>Brücke</span></a>
+</section>
+
+<section class="b-bridge" id="s1"><div class="wrap duo">
+  <button class="zoom" data-i="bridge" data-cap="Brücke, 07:30"><img loading="lazy" data-i="bridge" alt="Blick von der Brücke über Steuerstand und Vordeck auf die See"></button>
+  <div class="txt"><span class="time">07:30</span><h2>Leinen los</h2><p>Zwei Sessel, ein Steuerrad, davor nur Glas und Horizont. Die Brücke liegt ganz vorn auf dem Hauptdeck, 2,25 m über dem Wasser. Kaffee kommt aus der Pantry direkt dahinter.</p><p id="engine"></p></div>
+</div><a class="port l" href="#s2"><img loading="lazy" data-i="aerial" alt=""><span><small>10:00</small>Von oben</span></a></section>
+
+<section class="full low" id="s2">
+  <img loading="lazy" data-i="aerial" alt="Die Yacht von oben mit Teakdecks, Pool und offener Vordeck-Lounge">
+  <div class="txt"><div class="wrap"><span class="time">10:00</span><h2>Aus Möwensicht</h2><p>Vorn die offene Lounge, achtern der Pool, dazwischen durchgehend Teak.</p></div></div>
+</section>
+<section class="b-facts" aria-label="Maße"><div class="wrap facts">
+  <div><b>36,4 m</b><span>Länge über alles</span></div><div><b>7,5 m</b><span>Breite des Rumpfs</span></div><div><b>3</b><span>Decks, eine Wendeltreppe</span></div><div><b>8 + 4</b><span>Gäste und Crew</span></div>
+</div><a class="port" href="#s3"><img loading="lazy" data-i="hull" alt="" style="background:#2b8ba0"><span><small>11:15</small>Tauchgang</span></a></section>
+
+<section class="b-dive" id="s3"><div class="wrap">
+  <div class="txt"><span class="time">11:15</span><h2>Unter der Wasserlinie</h2><p id="hullText"></p></div>
+  <button class="zoom dive" data-i="hull" data-cap="Rumpf unter Wasser"><img loading="lazy" data-i="hull" alt="Rumpf von schräg unten mit Propellern und Rudern"></button>
+  <div class="cmp" id="cmp"></div>
+</div><a class="port r" href="#s4"><img loading="lazy" data-i="pool" alt=""><span><small>13:00</small>Pool</span></a></section>
+
+<section class="b-pool" id="s4"><div class="wrap duo flip">
+  <div class="txt"><span class="time">13:00</span><h2>Mittag am Pool</h2><p id="poolText"></p><ul class="spec" id="poolSpec"></ul></div>
+  <button class="zoom" data-i="pool" data-cap="Pool, 13:00"><img loading="lazy" data-i="pool" alt="Pool auf dem Achterdeck in der Mittagssonne"></button>
+</div><a class="port l" href="#s5"><img loading="lazy" data-i="salon" alt=""><span><small>16:00</small>Rundgang</span></a></section>
+
+<section class="b-tour" id="s5"><div class="wrap">
+  <div class="duo">
+    <button class="zoom" data-i="salon" data-cap="Salon, 16:00"><img loading="lazy" data-i="salon" alt="Salon mit Sofas, Essbereich und Wendeltreppe"></button>
+    <div class="txt"><span class="time">16:00</span><h2>Einmal durchs Schiff</h2><p>Helle Eiche am Boden, Nussbaum an Möbeln und Schotten, Stoffe in Sand und Marine. Vom Salon führt der Weg am Esstisch vorbei zur Wendeltreppe, die alle drei Decks verbindet.</p></div>
+  </div>
+  <div class="plan">
+    <h3 id="planTitle">Generalplan</h3>
+    <div class="dtabs" id="dtabs" role="group" aria-label="Ansicht wählen"></div>
+    <div class="stage"><div class="win" id="win"><img alt=""></div></div>
+    <div class="zones" id="zones" role="group" aria-label="Bereich wählen"><button data-z="0">Heck</button><button data-z="1">Mitte</button><button data-z="2">Bug</button></div>
+    <div class="dinfo"><div id="dhead"></div><ul id="dlist"></ul><button class="pill" id="planBig">Vollbild</button></div>
+  </div>
+</div><a class="port" href="#s6"><img loading="lazy" data-i="stern" alt=""><span><small>18:45</small>Heck</span></a></section>
+
+<section class="full gold" id="s6">
+  <img loading="lazy" data-i="stern" alt="Heck mit Treppe und Badeplattform im goldenen Abendlicht">
+  <div class="txt"><div class="wrap"><span class="time">18:45</span><h2>Goldene Stunde</h2><p>Von den Sonnenliegen führt die Treppe zwischen gerundeten Teakflanken hinunter zur Badeplattform.</p></div></div>
+  <a class="port r" href="#s7"><img loading="lazy" data-i="skylounge" alt=""><span><small>19:50</small>Skylounge</span></a>
+</section>
+
+<section class="b-sky" id="s7"><div class="wrap duo">
+  <button class="zoom" data-i="skylounge" data-cap="Skylounge, 19:50"><img loading="lazy" data-i="skylounge" alt="Skylounge mit Ecksofa und Bar vor dem Sonnenuntergang"></button>
+  <div class="txt"><span class="time">19:50</span><h2>Letztes Licht</h2><p>Ein Deck höher, 4,5 m über dem Wasser: Ecksofa, Bar und Glas an den Seiten. Nach vorn geht es hinaus in die Vordeck-Lounge, die ohne Trennwände ganz offen ist.</p></div>
+</div><a class="port r" href="#s8"><img loading="lazy" data-i="night" alt=""><span><small>21:30</small>Vor Anker</span></a></section>
+
+<section class="full" id="s8">
+  <img loading="lazy" data-i="night" alt="Die Yacht nachts vor Anker mit leuchtendem Pool und warmen Fenstern">
+  <div class="txt"><div class="wrap"><span class="time">21:30</span><h2>Vor Anker</h2><p>Acht Leuchten im Pool, warmes Licht hinter dem Glas.<br>Hineinsehen kann niemand.</p></div></div>
+  <a class="port r" href="#s9"><img loading="lazy" data-i="master" alt=""><span><small>23:00</small>Kabine</span></a>
+</section>
+
+<section class="b-cabin" id="s9"><div class="wrap duo flip">
+  <div class="txt"><span class="time">23:00</span><h2>Gute Nacht</h2><p>Die Eignerkabine liegt im Unterdeck mittschiffs, dort, wo sich das Schiff am wenigsten bewegt. Das Rumpffenster sitzt knapp über der Wasserlinie.</p><p id="roll"></p></div>
+  <button class="zoom" data-i="master" data-cap="Eignerkabine, 23:00"><img loading="lazy" data-i="master" alt="Eignerkabine mit Doppelbett und Rumpffenster"></button>
+</div></section>
+
+<section class="b-tech" id="technik"><div class="wrap">
+  <h3>Technische Daten</h3>
+  <table id="tech"><thead><tr><th>Kennwert</th><th>A Halbgleiter</th><th>B Verdränger</th></tr></thead><tbody></tbody></table>
+  <p>* A verfehlt bei Ankunft mit 10 % Treibstoff und vollem Pool knapp den Winkel des größten Hebelarms (24° statt 25°). 10 t Wasserballast oder ein leichterer Aufbau beheben das. Alle Werte stammen aus einem vereinfachten Rechenmodell und ersetzen keine Prüfung durch einen Schiffbauer.</p>
+</div></section>
+<footer><div class="wrap"><span>Entworfen in Tinkercad, gerendert mit Blender Cycles</span><a href="#s0">Zurück zum Morgen</a><a href="/">Speer-Yachts</a><a href="/kontakt">Kontakt</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div></footer>
+
+<dialog id="lb"><div class="box"><img id="lbi" alt=""><div class="win" id="lbw"><img alt=""></div></div><p id="lbc"></p><button class="x" id="lbx" aria-label="Schließen">×</button></dialog>
+
+<script src="/static/js/tinker.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Kleine Helfer für den Server. Ohne Angabe zeigt der Befehl die Hilfe.
+set -euo pipefail
+DB=/var/lib/speeryachts/speeryachts.db
+SICHERUNG=/var/backups/speeryachts
+
+hilfe() {
+  cat <<'EOF'
+sudo speeryachts passwort                  neues Admin-Passwort erzeugen
+sudo speeryachts sichern                   Datenbank jetzt sichern
+sudo speeryachts wiederherstellen <datei>  Sicherung zurückspielen
+sudo speeryachts status                    läuft alles?
+sudo speeryachts log                       Meldungen mitlesen (Strg+C beendet)
+EOF
+}
+werkzeug() { cd / && runuser -u speeryachts -- env DB_PATH="$DB" /opt/speeryachts/node/bin/node /opt/speeryachts/app/bin/admin.js "$@"; }
+
+befehl="${1:-hilfe}"
+[[ $befehl == hilfe || $EUID -eq 0 ]] || { echo "Bitte mit sudo: sudo speeryachts $befehl" >&2; exit 1; }
+case "$befehl" in
+  passwort | einrichten) werkzeug "$befehl" ;;
+  sichern) werkzeug sichern "$SICHERUNG" ;;
+  wiederherstellen)
+    datei="$(readlink -f "${2:?Bitte eine Datei angeben, z. B. aus $SICHERUNG}")"
+    [[ "$(head -c 15 "$datei")" == 'SQLite format 3' ]] || { echo "Keine Datenbank: $datei" >&2; exit 1; }
+    systemctl stop speeryachts
+    if [[ -f $DB ]]; then cp "$DB" "$DB.vorher"; fi
+    rm -f "$DB-wal" "$DB-shm"
+    install -o speeryachts -g speeryachts -m 640 "$datei" "$DB"
+    systemctl start speeryachts
+    echo "Zurückgespielt. Der vorherige Stand liegt in $DB.vorher" ;;
+  status) systemctl --no-pager --lines=5 status speeryachts caddy speeryachts-sicherung.timer || true ;;
+  log) exec journalctl -u speeryachts -u caddy -f -n 50 ;;
+  *) hilfe ;;
+esac
