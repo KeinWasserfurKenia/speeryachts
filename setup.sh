@@ -6,6 +6,7 @@
 #   sudo bash setup.sh --ohne-domain            Adresse aus der Server-IP, trotzdem mit HTTPS (sslip.io)
 #   sudo bash setup.sh --nur-http               ohne HTTPS, nur zum Ausprobieren
 #
+# Danach holt sich der Server alle 2 Minuten selbst den neuesten Stand aus dem Repository.
 # Das Skript kann beliebig oft laufen. Daten und Passwort bleiben dabei erhalten.
 set -Eeuo pipefail
 
@@ -15,6 +16,7 @@ DATEN=/var/lib/speeryachts
 SICHERUNG=/var/backups/speeryachts
 UMGEBUNG=/etc/speeryachts.env
 NODE_REIHE=latest-v24.x
+STANDARD_REPO=https://github.com/KeinWasserfurKenia/speeryachts
 
 info()   { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 warnung(){ printf '\033[33m    Achtung: %s\033[0m\n' "$*"; }
@@ -54,7 +56,7 @@ info 'Pakete installieren'
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 APT=(apt-get -o DPkg::Lock::Timeout=300 -qq)
 "${APT[@]}" update
-"${APT[@]}" install -y ca-certificates curl gnupg xz-utils iptables >/dev/null
+"${APT[@]}" install -y ca-certificates curl git gnupg xz-utils iptables >/dev/null
 
 # ---------- Adresse ----------
 # Gespeicherte Antwort eines früheren Laufs wiederverwenden.
@@ -113,33 +115,35 @@ SETUP_DOMAIN=$DOMAIN
 EOF
 chmod 644 "$UMGEBUNG"
 
-rm -rf "$BASIS/app.neu"; mkdir "$BASIS/app.neu"
-cp -R "$QUELLE"/{server,public,bin,package.json} "$BASIS/app.neu/"
-chown -R root:root "$BASIS/app.neu"; chmod -R u=rwX,go=rX "$BASIS/app.neu"
 install -m 644 "$QUELLE"/deploy/speeryachts*.{service,timer} /etc/systemd/system/
 install -m 755 "$QUELLE/deploy/speeryachts" /usr/local/bin/speeryachts
 systemctl daemon-reload
 
-# Vor jeder Aktualisierung sichern, dann die Version tauschen.
-if [[ -f $DATEN/speeryachts.db && -d $BASIS/app ]]; then systemctl start speeryachts-sicherung.service; fi
-rm -rf "$BASIS/app.alt"
-if [[ -d $BASIS/app ]]; then mv "$BASIS/app" "$BASIS/app.alt"; fi
-mv "$BASIS/app.neu" "$BASIS/app"
-
-gesund() { for _ in $(seq 30); do curl -fsS --max-time 3 http://127.0.0.1:3000/healthz >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
+install -d -m 755 "$BASIS/bin" "$BASIS/update"
+install -m 755 "$QUELLE"/deploy/{ausrollen,aktualisieren} "$BASIS/bin/"
 systemctl enable --quiet speeryachts.service
-systemctl restart speeryachts.service
-if ! gesund; then
-  journalctl -u speeryachts -n 30 --no-pager || true
-  if [[ -d $BASIS/app.alt ]]; then
-    rm -rf "$BASIS/app"; mv "$BASIS/app.alt" "$BASIS/app"; systemctl restart speeryachts.service
-    gesund || abbruch 'Weder die neue noch die vorherige Version startet. Mehr dazu: sudo speeryachts log'
-    abbruch 'Die neue Version startet nicht. Die vorherige Version läuft wieder.'
-  fi
-  abbruch 'Die Website startet nicht. Die Meldungen stehen oben.'
-fi
+"$BASIS/bin/ausrollen" "$QUELLE" || abbruch 'Die Website startet nicht. Die Meldungen stehen oben.'
 systemctl enable --quiet --now speeryachts-sicherung.timer
 ZUGANG="$(speeryachts einrichten)"
+
+# ---------- Automatisches Update ----------
+info 'Automatisches Update einrichten'
+BESITZER="$(stat -c %U "$QUELLE")"
+im_repo() { runuser -u "$BESITZER" -- git -C "$QUELLE" "$@" 2>/dev/null || true; }
+REPO="$(im_repo config --get remote.origin.url | sed -E 's#^(https://)[^/@]*@#\1#')"
+[[ $REPO == https://* ]] || REPO="$STANDARD_REPO"
+echo "$REPO" > "$BASIS/update/repo"
+im_repo rev-parse HEAD > "$BASIS/update/stand"
+(cd "$QUELLE" && cat setup.sh deploy/* | sha256sum) > "$BASIS/update/einrichtung"
+rm -f "$BASIS/update/fehlgeschlagen" "$BASIS/update/setup-noetig"
+if [[ -e $BASIS/update/aus ]]; then echo '    Ist ausgeschaltet. Einschalten: sudo speeryachts auto an'
+elif GIT_TERMINAL_PROMPT=0 timeout 60 git ls-remote "$REPO" HEAD >/dev/null 2>&1; then
+  systemctl enable --quiet speeryachts-update.timer; systemctl restart speeryachts-update.timer
+  echo "    Alle 2 Minuten aus $REPO"
+else
+  systemctl disable --quiet --now speeryachts-update.timer 2>/dev/null || true
+  warnung "$REPO ist ohne Anmeldung nicht lesbar. Das automatische Update braucht ein öffentliches Repository und bleibt aus."
+fi
 
 # ---------- Caddy: HTTPS und Weiterleitung ----------
 info 'Caddy (Webserver mit automatischem HTTPS) einrichten'

@@ -79,7 +79,8 @@ export function openDb(pfad) {
   tx(() => {
     const stand = get('PRAGMA user_version').user_version;
     STUFEN.slice(stand).forEach((sql) => db.exec(sql));
-    db.exec(`PRAGMA user_version = ${STUFEN.length}`);
+    // Nie zurückstufen: Nach einem Rückfall auf ältere Software bleibt das neuere Schema bestehen.
+    if (stand < STUFEN.length) db.exec(`PRAGMA user_version = ${STUFEN.length}`);
     if (stand === 0) {
       const ids = Object.fromEntries(WERFTEN.map((w) => [w.slug, insert('werften', w)]));
       for (const { werft, ...y } of YACHTEN) insert('yachten', { ...y, werft_id: ids[werft], geaendert: jetzt() });

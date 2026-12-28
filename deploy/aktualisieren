@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Holt den neuesten Stand des Repositorys, falls es einen gibt. Läuft alle zwei Minuten über speeryachts-update.timer.
+# Ersetzt wird nur die Website. Skripte, die als root laufen (setup.sh, deploy/), ändert nur ein Aufruf von setup.sh.
+set -Eeuo pipefail
+BASIS=/opt/speeryachts
+MERKER=$BASIS/update
+export GIT_TERMINAL_PROMPT=0
+REPO="$(cat "$MERKER/repo")"
+
+if [[ ${1:-} == --erneut ]]; then rm -f "$MERKER/fehlgeschlagen"; fi
+# HEAD ist der Standard-Branch auf GitHub.
+neu="$(timeout 60 git ls-remote "$REPO" HEAD | cut -f1)"
+[[ $neu =~ ^[0-9a-f]{40}$ ]] || { echo 'GitHub hat keinen Stand geliefert.' >&2; exit 1; }
+if [[ $neu == "$(cat "$MERKER/stand" 2>/dev/null)" ]]; then [[ -z ${1:-} ]] || echo 'Schon auf dem neuesten Stand.'; exit 0; fi
+# Eine kaputte Version nicht alle zwei Minuten neu versuchen, sondern auf den nächsten Commit warten.
+if [[ $neu == "$(cat "$MERKER/fehlgeschlagen" 2>/dev/null)" ]]; then exit 0; fi
+
+echo "Neue Version gefunden: ${neu:0:7}"
+TEMP="$(mktemp -d)"; trap 'rm -rf "$TEMP"' EXIT
+git init -q --bare "$TEMP/git"
+timeout 300 git -C "$TEMP/git" fetch -q --depth 1 "$REPO" "$neu"
+mkdir "$TEMP/neu"
+git -C "$TEMP/git" archive "$neu" | tar -x -C "$TEMP/neu" --no-same-owner
+
+if ! "$BASIS/bin/ausrollen" "$TEMP/neu"; then
+  echo "$neu" > "$MERKER/fehlgeschlagen"
+  echo "Version ${neu:0:7} wurde nicht übernommen. Der nächste Commit wird wieder versucht." >&2
+  exit 1
+fi
+echo "$neu" > "$MERKER/stand"; rm -f "$MERKER/fehlgeschlagen"
+echo "Aktualisiert auf ${neu:0:7}"
+if [[ "$(cd "$TEMP/neu" && cat setup.sh deploy/* | sha256sum)" != "$(cat "$MERKER/einrichtung")" ]]; then
+  touch "$MERKER/setup-noetig"
+  echo 'Auch die Server-Einrichtung hat sich geändert. Bitte einmal: cd ~/speeryachts && git pull && sudo bash setup.sh'
+fi

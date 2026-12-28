@@ -41,9 +41,6 @@ cd speeryachts
 sudo bash setup.sh
 ```
 
-Das Repository ist privat. `git clone` fragt deshalb nach deinem GitHub-Namen und einem Passwort. Als Passwort gilt ein
-[Zugriffstoken](https://github.com/settings/personal-access-tokens/new) mit Leserecht („Contents: Read-only“) auf dieses Repository.
-
 Das Skript fragt nur nach der Domain. Ohne Domain einfach Enter drücken: Dann bekommt die Website eine Adresse aus der IP,
 zum Beispiel `https://203-0-113-7.sslip.io`, ebenfalls mit HTTPS. Am Ende stehen Adresse, Benutzer und Passwort auf dem Bildschirm.
 
@@ -57,11 +54,13 @@ Bis dahin stehen dort Platzhalter in eckigen Klammern.
 
 ## Aktualisieren
 
-```bash
-cd ~/speeryachts && git pull && sudo bash setup.sh
-```
+Der Server schaut alle 2 Minuten nach, ob es auf dem Standard-Branch dieses Repositorys einen neuen Commit gibt, und spielt ihn ein.
+Vorher sichert er die Datenbank und startet die neue Version zur Probe. Startet sie nicht, bleibt die bisherige online.
 
-Daten, Passwort und Domain bleiben. Vorher wird gesichert, und wenn die neue Version nicht startet, läuft die alte weiter.
+- Wer in den Standard-Branch schreiben darf, ändert damit die Live-Website. Vergib Schreibrechte entsprechend sparsam.
+- Das Update braucht ein öffentliches Repository. Trage deshalb nie Passwörter oder Schlüssel ins Repository ein.
+- Änderungen an `setup.sh` und `deploy/` laufen als root und kommen aus Sicherheitsgründen nicht automatisch.
+  Dafür einmal: `cd ~/speeryachts && git pull && sudo bash setup.sh`
 
 ## Verwalten
 
@@ -76,7 +75,9 @@ Auf dem Server:
 
 ```bash
 sudo speeryachts passwort                  # Passwort vergessen? Neues erzeugen
-sudo speeryachts status                    # läuft alles?
+sudo speeryachts aktualisieren             # nicht auf die 2 Minuten warten
+sudo speeryachts auto aus                  # automatisches Update ausschalten (auto an: wieder ein)
+sudo speeryachts status                    # Version, und läuft alles?
 sudo speeryachts log                       # Meldungen mitlesen
 sudo speeryachts sichern                   # jetzt sichern (sonst jede Nacht)
 sudo speeryachts wiederherstellen <datei>  # Sicherung aus /var/backups/speeryachts zurückspielen
@@ -99,7 +100,7 @@ npm test
 | `server/` | Webserver, Seiten, Admin-Bereich, Datenbank (SQLite) |
 | `public/` | CSS, JavaScript, Schriften, Bilder |
 | `bin/admin.js` | Passwort setzen, Datenbank sichern |
-| `setup.sh`, `deploy/` | Einrichtung auf dem Server (systemd, Caddy, Firewall, Sicherung) |
+| `setup.sh`, `deploy/` | Einrichtung auf dem Server (systemd, Caddy, Firewall, Sicherung, Update) |
 
 Öffentliche Schnittstelle (JSON): `/api/yachten`, `/api/yachten/<slug>`, `/api/werften`.
 

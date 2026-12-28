@@ -1,0 +1,10 @@
+[Unit]
+Description=Speer-Yachts alle zwei Minuten auf Neues prüfen
+
+[Timer]
+OnActiveSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

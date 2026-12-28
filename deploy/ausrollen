@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Neue Version der Website einspielen: ausrollen <ordner>. Wird von setup.sh und vom automatischen Update benutzt.
+# Erst läuft die neue Version zur Probe mit einer Kopie der Datenbank. Nur wenn das klappt, wird getauscht.
+set -Eeuo pipefail
+QUELLE="$1"
+BASIS=/opt/speeryachts
+DB=/var/lib/speeryachts/speeryachts.db
+PROBE_PORT=3001
+
+exec 9> /run/lock/speeryachts-ausrollen
+flock -w 300 9 || { echo 'Es läuft schon eine Aktualisierung.' >&2; exit 1; }
+
+PROBE="$(mktemp -d)"; PID=''
+aufraeumen() { if [[ -n $PID ]]; then kill "$PID" 2>/dev/null || true; fi; rm -rf "$PROBE"; }
+trap aufraeumen EXIT
+gesund() { # Port, Versuche
+  local i
+  for ((i = 0; i < $2; i++)); do curl -fsS --max-time 3 "http://127.0.0.1:$1/healthz" >/dev/null 2>&1 && return 0; sleep 1; done
+  return 1
+}
+
+rm -rf "$BASIS/app.neu"; mkdir "$BASIS/app.neu"
+cp -R "$QUELLE"/{server,public,bin,package.json} "$BASIS/app.neu/"
+chown -R root:root "$BASIS/app.neu"; chmod -R u=rwX,go=rX "$BASIS/app.neu"
+
+if [[ -f $DB && -d $BASIS/app ]]; then
+  systemctl start speeryachts-sicherung.service
+  cp "$(find /var/backups/speeryachts -name 'speeryachts-*.db' | sort | tail -1)" "$PROBE/probe.db"
+fi
+chown -R speeryachts:speeryachts "$PROBE"
+(cd "$BASIS/app.neu" && exec setpriv --reuid=speeryachts --regid=speeryachts --clear-groups env -i PORT=$PROBE_PORT DB_PATH="$PROBE/probe.db" "$BASIS/node/bin/node" server/index.js) > "$PROBE/log" 2>&1 9>&- &
+PID=$!
+if ! gesund $PROBE_PORT 30 || ! kill -0 "$PID" 2>/dev/null; then
+  tail -n 20 "$PROBE/log" >&2
+  echo 'Die neue Version startet nicht. Die bisherige bleibt unverändert online.' >&2
+  exit 1
+fi
+kill "$PID"; wait "$PID" 2>/dev/null || true; PID=''
+
+rm -rf "$BASIS/app.alt"
+if [[ -d $BASIS/app ]]; then mv "$BASIS/app" "$BASIS/app.alt"; fi
+mv "$BASIS/app.neu" "$BASIS/app"
+systemctl restart speeryachts.service
+if ! gesund 3000 30; then
+  journalctl -u speeryachts -n 20 --no-pager >&2 || true
+  if [[ -d $BASIS/app.alt ]]; then
+    rm -rf "$BASIS/app"; mv "$BASIS/app.alt" "$BASIS/app"; systemctl restart speeryachts.service
+    gesund 3000 30 && echo 'Die neue Version startet nicht. Die vorherige Version läuft wieder.' >&2
+  fi
+  exit 1
+fi

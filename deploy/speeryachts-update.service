@@ -1,0 +1,12 @@
+[Unit]
+Description=Speer-Yachts aus dem Repository aktualisieren
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/speeryachts/bin/aktualisieren
+TimeoutStartSec=15min
+# Nur echte Meldungen ins Protokoll, nicht jeden Lauf ohne Neuigkeiten.
+SyslogLevel=notice
+LogLevelMax=notice
