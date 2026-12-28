@@ -8,8 +8,8 @@ export GIT_TERMINAL_PROMPT=0
 REPO="$(cat "$MERKER/repo")"
 
 if [[ ${1:-} == --erneut ]]; then rm -f "$MERKER/fehlgeschlagen"; fi
-# HEAD ist der Standard-Branch auf GitHub.
-neu="$(timeout 60 git ls-remote "$REPO" HEAD | cut -f1)"
+# HEAD ist der Standard-Branch auf GitHub. Andere Namen, die auf HEAD enden, zählen nicht.
+neu="$(timeout 60 git ls-remote "$REPO" HEAD | awk '$2 == "HEAD" {print $1}')"
 [[ $neu =~ ^[0-9a-f]{40}$ ]] || { echo 'GitHub hat keinen Stand geliefert.' >&2; exit 1; }
 if [[ $neu == "$(cat "$MERKER/stand" 2>/dev/null)" ]]; then [[ -z ${1:-} ]] || echo 'Schon auf dem neuesten Stand.'; exit 0; fi
 # Eine kaputte Version nicht alle zwei Minuten neu versuchen, sondern auf den nächsten Commit warten.
