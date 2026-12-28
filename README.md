@@ -104,4 +104,4 @@ npm test
 
 Öffentliche Schnittstelle (JSON): `/api/yachten`, `/api/yachten/<slug>`, `/api/werften`.
 
-Schriften: Archivo, Outfit und WindSong unter der SIL Open Font License, siehe `public/fonts/`.
+Schriften: Outfit und WindSong unter der SIL Open Font License, siehe `public/fonts/`.

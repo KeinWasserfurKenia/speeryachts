@@ -1,9 +1,12 @@
 import { h, raw, wert, zahl, meter, datum, OFFEN } from './html.js';
 import { seite, silhouette, lineal, buehne } from './layout.js';
+import { TINKER } from './tinker.js';
 import { YACHTFELDER, ANTRIEBSARTEN, THEMEN } from './db.js';
 
 const ZAHLWORT = ['Keine', 'Eine', 'Beide', 'Alle drei', 'Alle vier', 'Alle fünf', 'Alle sechs', 'Alle sieben', 'Alle acht', 'Alle neun', 'Alle zehn', 'Alle elf', 'Alle zwölf'];
 const yachtzahl = (n) => `${n} ${n === 1 ? 'Yacht' : 'Yachten'}`;
+// Kapitel der Tinker-Seite: Nummer, Uhrzeit, Name, Bild
+const STUNDEN = [[1, '07:30', 'Brücke', 'bridge'], [4, '13:00', 'Pool', 'pool'], [5, '16:00', 'Rundgang', 'salon'], [6, '18:45', 'Heck', 'stern'], [7, '19:50', 'Skylounge', 'skylounge'], [9, '23:00', 'Kabine', 'master']];
 const antrieb = (y) => h`<span>${wert(y.antrieb)}</span>`;
 
 export function start({ db }) {
@@ -14,19 +17,28 @@ export function start({ db }) {
   const eng = yachten.length > 10;
   if (!wahl) return seite({ inhalt: h`<section class="breite block"><h1>Der Index ist noch leer.</h1></section>` });
   return seite({
-    stand: datum(db.stand()),
+    stand: datum(db.stand()), bild: true,
     inhalt: h`
-<section class="breite auftakt">
-  <h1>Von ${zahl(kleinste.laenge)} bis ${zahl(yachten[0].laenge)} Metern.<br><span>${ZAHLWORT[yachten.length] ?? `Alle ${yachten.length}`} im selben Maßstab.</span></h1>
+<section class="full dawn start">
+  <img src="/static/tinker/A/hero.jpg" alt="Die Motoryacht Tinker im ersten Morgenlicht auf ruhiger See" width="1920" height="1080" fetchpriority="high">
+  <div class="txt"><div class="wrap"><h1>Willkommen an Bord</h1><p>Motoryacht Tinker, unser eigener Entwurf: 36,4 Meter, drei Decks, ein Pool auf dem Achterdeck. Daneben die modernsten Yachten der Welt, alle im selben Maßstab.</p><div class="reihe"><a class="knopf voll" href="/tinker">Den Tag an Bord erleben</a><a class="knopf" href="#massstab">Yachten vergleichen</a></div></div></div>
+</section>
+<section class="stunden" aria-labelledby="stunden"><div class="breite">
+  <h2 id="stunden">Vom ersten Licht bis in die Nacht</h2>
+  <div class="luken">${STUNDEN.map(([nr, zeit, name, bild]) => h`<a class="port" href="/tinker#s${nr}"><img src="/static/tinker/A/${bild}.jpg" alt="" loading="lazy"><span><small>${zeit}</small>${name}</span></a>`)}</div>
+</div></section>
+<section class="breite auftakt" id="massstab">
+  <h2>Von ${zahl(kleinste.laenge)} bis ${zahl(yachten[0].laenge)} Metern.<br><span>${ZAHLWORT[yachten.length] ?? `Alle ${yachten.length}`} im selben Maßstab.</span></h2>
   <div>
-    <p>Speer-Yachts zeichnet jede Yacht im Index auf dieselbe Wasserlinie. Wie groß eine Yacht ist, sieht man hier, statt es nur zu lesen.</p>
-    <div class="reihe"><label class="feld">Ihre Yacht anlegen (Länge in m)<input type="number" min="5" max="${skala}" value="45" data-meine></label><a class="knopf voll" href="/katalog">Index öffnen</a></div>
+    <p>Speer-Yachts zeichnet jede Yacht im Index auf dieselbe Wasserlinie. Gestrichelt liegt Tinker daneben. Tragen Sie eine andere Länge ein, wird daraus Ihre Yacht.</p>
+    <div class="reihe"><label class="feld">Ihre Yacht anlegen (Länge in m)<input type="number" min="5" max="${skala}" step="0.1" value="${TINKER.laenge}" data-meine data-tinker="${TINKER.laenge}"></label><a class="knopf voll" href="/katalog">Index öffnen</a></div>
   </div>
 </section>
 <section class="breite" aria-label="Alle Yachten übereinander">
   <div class="buehne flotte" data-skala="${skala}">
     ${yachten.map((y, i) => silhouette(y.laenge, y.profil, skala, y.id === wahl.id ? 'an' : '', `data-id="${y.id}"`, `--tiefe:${Math.round(18 + (72 * i) / yachten.length)}%`))}
-    <div class="meine" data-meine-form style="width:${((45 / skala) * 100).toFixed(2)}%"><span data-meine-text>Ihre Yacht · 45 m</span></div>
+    ${silhouette(TINKER.laenge, TINKER.profil, skala, 'meine', 'data-meine-form')}
+    <span class="meine-text" data-meine-text style="margin-bottom:${((TINKER.laenge / skala) * 19).toFixed(2)}%">Tinker · ${meter(TINKER.laenge)}</span>
   </div>
   <div class="wasser"></div>
   ${lineal(skala)}
@@ -43,9 +55,9 @@ export function start({ db }) {
   <div class="kopfzeile"><h2>Rangliste nach Länge</h2><small>Profile schematisch, Längen maßstäblich</small></div>
   <ol class="rang">${yachten.map((y, i) => h`<li><a href="/yachten/${y.slug}"><span class="platz">${i + 1}</span><strong>${y.name}</strong><span>${y.werft}</span><span class="balken"><i style="width:${((y.laenge / yachten[0].laenge) * 100).toFixed(1)}%"></i></span><b>${meter(y.laenge)}</b></a></li>`)}</ol>
 </section>
-<section class="breite block teaser">
-  <a href="/tinker"><img src="/static/tinker/A/hero.jpg" alt="Die Motoryacht Tinker im ersten Morgenlicht auf ruhiger See" width="1920" height="1080" loading="lazy"></a>
-  <div><h2>Motoryacht Tinker</h2><p>Unser eigener Entwurf: 36,4 Meter, drei Decks, ein Pool auf dem Achterdeck. Ein Tag an Bord, vom ersten Licht bis in die Nacht.</p><a class="knopf voll" href="/tinker">An Bord gehen</a></div>
+<section class="full nacht">
+  <img src="/static/tinker/A/night.jpg" alt="Tinker nachts vor Anker mit leuchtendem Pool und warmen Fenstern" width="1920" height="1080" loading="lazy">
+  <div class="txt"><div class="wrap"><h2>Vor Anker</h2><p>Den Generalplan Deck für Deck öffnen, zwischen Halbgleiter und Verdränger wechseln und unter die Wasserlinie tauchen: Das geht alles an Bord.</p><div class="reihe"><a class="knopf voll" href="/tinker#s8">An Bord gehen</a><a class="knopf" href="/tinker#plan">Generalplan</a></div></div></div>
 </section>`,
   });
 }
@@ -174,10 +186,11 @@ export function werft({ db, params }) {
 }
 
 export function vergleich({ db, url }) {
-  const alle = db.yachten();
+  const index = db.yachten();
+  const alle = index.some((y) => y.slug === TINKER.slug) ? index : [...index, TINKER].sort((a, b) => b.laenge - a.laenge);
   const nach = new Map(alle.map((y) => [y.slug, y]));
   const frage = url.searchParams.getAll('y').slice(0, 3);
-  const start = ['breakthrough', 'koru', 'sunreef-80-eco'].every((s) => nach.has(s)) ? ['breakthrough', 'koru', 'sunreef-80-eco'] : alle.slice(0, 3).map((y) => y.slug);
+  const start = ['breakthrough', 'tinker', 'sunreef-80-eco'].every((s) => nach.has(s)) ? ['breakthrough', 'tinker', 'sunreef-80-eco'] : alle.slice(0, 3).map((y) => y.slug);
   const plaetze = [0, 1, 2].map((i) => nach.get((frage.length ? frage : start)[i]));
   const wahl = plaetze.map((y, i) => y && { ...y, farbe: `v${i + 1}` }).filter(Boolean);
   const skala = Math.max(20, ...wahl.map((y) => y.laenge)) * 1.08;
@@ -190,14 +203,14 @@ export function vergleich({ db, url }) {
   return seite({
     titel: 'Vergleich', aktiv: 'vergleich', stand: datum(db.stand()),
     inhalt: h`
-<section class="breite block titel"><h1>Vergleich</h1><p>Bis zu drei Yachten übereinander, am Bug ausgerichtet und im selben Maßstab.</p></section>
+<section class="breite block titel"><h1>Vergleich</h1><p>Bis zu drei Yachten übereinander, am Bug ausgerichtet und im selben Maßstab. Auch unser Entwurf Tinker lässt sich danebenlegen.</p></section>
 <form class="breite wahl" action="/vergleich" data-auto>${plaetze.map((p, i) => h`<label class="feld"><span><i class="farbe v${i + 1}"></i> Yacht ${i + 1}</span><select name="y"><option value="">– keine –</option>${alle.map((y) => h`<option value="${y.slug}"${y.id === p?.id && raw(' selected')}>${y.name} · ${meter(y.laenge)}</option>`)}</select></label>`)}<button class="knopf voll">Vergleichen</button></form>
 <section class="breite" aria-label="Profile übereinander">
   <div class="buehne bug">${sortiert.map((y) => silhouette(y.laenge, y.profil, skala, y.farbe))}</div><div class="wasser"></div>${lineal(skala, true)}
   <p class="satz">${satz}</p>
 </section>
 <section class="breite block"><div class="tafel"><table>
-  <thead><tr><th scope="col">Merkmal</th>${wahl.map((y) => h`<th scope="col" class="${y.farbe}"><a href="/yachten/${y.slug}">${y.name}</a></th>`)}</tr></thead>
+  <thead><tr><th scope="col">Merkmal</th>${wahl.map((y) => h`<th scope="col" class="${y.farbe}"><a href="${y.entwurf ? '/tinker' : `/yachten/${y.slug}`}">${y.name}</a></th>`)}</tr></thead>
   <tbody><tr><th scope="row">Länge</th>${wahl.map((y) => h`<td>${meter(y.laenge)}</td>`)}</tr>${merkmale.map(([n, k]) => h`<tr><th scope="row">${n}</th>${wahl.map((y) => h`<td>${wert(y[k])}</td>`)}</tr>`)}</tbody>
 </table></div><a class="knopf" href="/katalog">Zurück zum Katalog</a></section>`,
   });
@@ -213,7 +226,7 @@ export function methode({ db }) {
     ['Ein Maßstab für alle', `Jede Silhouette wird mit demselben Faktor gezeichnet: Meter Länge über alles zu Bildschirmbreite. ${skala} m füllen die volle Breite. Eine 24-m-Yacht ist deshalb wirklich klein, und das ist gewollt.`, 'Die Profile sind schematisch. Sie zeigen Typ und Proportion, nicht die echte Linienführung.'],
     ['Woher die Zahlen stammen', 'Wir übernehmen nur Werte, die in mindestens einer überprüfbaren Quelle stehen: Angaben der Werft, Register von Klassifikationsgesellschaften oder datierte Fachpresse.', 'Jede Quelle steht im Datenblatt der Yacht. Widersprechen sich Quellen, nennen wir beide und den Stand.'],
     ['Was [offen] bedeutet', 'Rot markierte Felder haben noch keine belastbare Quelle. Wir schätzen nicht und füllen nichts aus Ähnlichkeit auf.', 'Ein Index mit Lücken ist ehrlicher als einer, der vollständig aussieht.'],
-    ['Wann eine Yacht aufgenommen wird', 'Aufgenommen wird, was abgeliefert ist und bei Antrieb, Energiesystem oder Bauweise etwas zeigt, das zum Zeitpunkt der Ablieferung neu war.', 'Projekte und Renderings ohne Stapellauf führen wir nicht im Index. Unser eigener Entwurf, die Motoryacht Tinker, hat deshalb eine eigene Seite. Länge allein ist kein Kriterium.'],
+    ['Wann eine Yacht aufgenommen wird', 'Aufgenommen wird, was abgeliefert ist und bei Antrieb, Energiesystem oder Bauweise etwas zeigt, das zum Zeitpunkt der Ablieferung neu war.', h`Projekte und Renderings ohne Stapellauf führen wir nicht im Index. Unser eigener Entwurf, die Motoryacht Tinker, hat deshalb <a href="/tinker">eine eigene Seite</a>. Länge allein ist kein Kriterium.`],
     ['Korrekturen', `Fehler korrigieren wir sichtbar: Im Datenblatt steht, was sich wann geändert hat. ${pruefsatz(db.einstellungen())}`],
   ];
   return seite({

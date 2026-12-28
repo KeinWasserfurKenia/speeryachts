@@ -1,37 +1,33 @@
-@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(/static/fonts/outfit-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:WindSong;font-weight:500;font-display:swap;src:url(/static/fonts/windsong-latin-500-normal.woff2) format("woff2")}
-:root{color-scheme:light;--ink:#1c2f3f;--soft:#45596a;--sun:#d9823b;--night:#0e1a2d;--pale:#e9eef0}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;scroll-behavior:smooth}
-body{margin:0;background:#cbd6dd;color:var(--ink);font:300 17px/1.65 Outfit,"Century Gothic",sans-serif;overflow-x:clip}
-img{display:block;max-width:100%}
-h1,h2,h3,p,ul{margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+/* Der Tag an Bord. Lädt nach site.css, auf der Tinker-Seite und der Startseite. */
+.tinker,.full,.port{--ink:#1c2f3f;--soft:#45596a;--sun:#d9823b;--night:#0e1a2d;--pale:#e9eef0}
+.tinker{background:#cbd6dd;color:var(--ink);overflow-x:clip}
+:where(.tinker) img,.full img,.port img{display:block;max-width:100%}
+:where(.tinker) button{font:inherit;color:inherit;cursor:pointer}
+.tinker :focus-visible{outline-color:var(--sun);outline-offset:3px}
+html:has(.tinker){scroll-padding-top:64px}
 .wrap{max-width:1240px;margin-inline:auto;width:100%}
 .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 
 /* Kopf mit Tageslinie */
-.bar{position:sticky;top:0;z-index:10;height:64px;background:#fbfcfc;display:flex;align-items:center;gap:clamp(14px,3vw,40px);padding-inline:max(3vw,16px)}
-.mark{flex:none;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:400;letter-spacing:.16em}
-.mark svg{width:38px;height:38px}
+.bar{--ink:var(--tinte);--soft:var(--leise);color:var(--tinte);position:sticky;top:0;z-index:10;height:64px;background:var(--grund);border-bottom:1px solid var(--linie);display:flex;align-items:center;gap:clamp(14px,3vw,40px);padding-inline:max(3vw,16px)}
+.mark{flex:none;color:var(--ink);text-decoration:none;font:500 30px/1.4 WindSong,"Segoe Script",cursive}
 .day{position:relative;flex:1;height:64px;margin-inline:18px}
 .day::before{content:"";position:absolute;left:0;right:0;top:25px;height:1px;background:#9fb0bb}
 .day a{position:absolute;top:0;height:64px;width:48px;margin-left:-24px;padding-top:32px;text-align:center;font-size:13px;font-weight:400;color:var(--soft);text-decoration:none}
 .day a::before{content:"";position:absolute;left:50%;top:21px;width:1px;height:9px;background:#9fb0bb}
 .day a[aria-current]{color:var(--ink);font-weight:500}
 .sun{position:absolute;top:16px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:var(--sun);z-index:1;pointer-events:none}
-.sun.moon{background:#fbfcfc;box-shadow:inset -5px 0 0 1px var(--ink),0 0 0 1px var(--ink)}
+.sun.moon{background:var(--grund);box-shadow:inset -5px 0 0 1px var(--ink),0 0 0 1px var(--ink)}
 .now{display:none}
 .ab{flex:none;display:flex;gap:6px}
 .ab button{width:46px;height:46px;border-radius:50%;border:1px solid var(--ink);background:none;font-weight:400;padding:0}
-.ab button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ab button[aria-pressed=true]{background:var(--ink);color:var(--grund)}
 
 /* Kapitel */
-section{position:relative;padding:clamp(88px,11vw,150px) max(5vw,18px) clamp(110px,12vw,170px)}
+:where(.tinker) section{position:relative;padding:clamp(88px,11vw,150px) max(5vw,18px) clamp(110px,12vw,170px)}
 .time{display:block;font-weight:300;font-size:19px;letter-spacing:.12em}
-h1,h2{font:500 clamp(50px,7.2vw,96px)/1.12 WindSong,"Segoe Script",cursive;margin:.06em 0 .3em;text-wrap:balance}
-h2{font-size:clamp(44px,5.6vw,76px)}
+:where(.tinker) h1,:where(.tinker) h2,.full h1,.full h2{font:500 clamp(50px,7.2vw,96px)/1.12 WindSong,"Segoe Script",cursive;margin:.06em 0 .3em;text-wrap:balance}
+:where(.tinker) h2,.full h2{font-size:clamp(44px,5.6vw,76px)}
 .txt p{max-width:46ch;text-wrap:pretty}
 .txt p+p{margin-top:.8em}
 .where{color:var(--soft);font-weight:400;font-size:15px}
@@ -41,7 +37,7 @@ h2{font-size:clamp(44px,5.6vw,76px)}
 .duo .zoom{margin-inline-start:calc(-1*max(5vw,18px));width:calc(100% + max(5vw,18px))}
 .duo.flip .zoom{margin-inline-start:0}
 
-.full{padding:0;color:#fff;background:var(--night)}
+.full{position:relative;padding:0;color:#fff;background:var(--night)}
 .full>img{width:100%;height:min(calc(100vh - 64px),62vw);min-height:460px;object-fit:cover}
 .full .txt{position:absolute;inset:0;padding:clamp(24px,4vw,56px) max(5vw,18px)}
 .full .txt .wrap{height:100%;display:flex;flex-direction:column}
@@ -54,7 +50,7 @@ h2{font-size:clamp(44px,5.6vw,76px)}
 .port img{position:absolute;inset:9px;width:130px;height:130px;border-radius:50%;object-fit:cover;filter:brightness(.62);transition:filter .3s}
 .port:hover img{filter:brightness(.8)}
 .port span{position:relative;font-weight:400;font-size:16px;line-height:1.3}
-.port small{display:block;font-size:14px;letter-spacing:.1em}
+.port small{color:inherit;display:block;font-size:14px;letter-spacing:.1em}
 
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;text-align:center}
 .facts b{display:block;font-weight:300;font-size:clamp(34px,5vw,64px);line-height:1.1}
@@ -102,16 +98,17 @@ h2{font-size:clamp(44px,5.6vw,76px)}
 .pill{min-height:46px;padding:0 24px;border:1px solid var(--ink);border-radius:23px;background:none;font-weight:400}
 
 .b-tech h3{font-weight:300;font-size:clamp(28px,3.4vw,40px)}
-table{border-collapse:collapse;width:100%;margin:24px 0;font-size:16px}
-th,td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid #2b3c52;vertical-align:top;font-weight:300}
-th{font-weight:400}
-td:first-child{color:#a9bac8}
-td.on{color:#fff;font-weight:500}
+.b-tech table{border-collapse:collapse;width:100%;min-width:0;margin:24px 0;font-size:16px}
+.b-tech th,.b-tech td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid #2b3c52;vertical-align:top;font-weight:300}
+.b-tech th{font-weight:400;color:inherit}.b-tech thead th{border-color:#2b3c52;font-size:inherit;color:inherit}
+.b-tech td:first-child{color:#a9bac8}
+.b-tech td.on{color:#fff;font-weight:500}
 .b-tech p{max-width:78ch;font-size:15px;color:#a9bac8}
 .b-tech a{color:#f0a35e}
-footer{background:#0a1322;color:#a9bac8;padding:0 max(5vw,18px) 48px;font-size:15px}
-footer .wrap{border-top:1px solid #2b3c52;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
-footer a{color:var(--pale)}
+.massstab{margin-top:clamp(56px,7vw,96px)}
+.massstab .flotte{margin-top:28px}.massstab .flotte .sil:not(.an){fill:color-mix(in srgb,var(--tinte) var(--tiefe),#0a1322)}
+.b-tech .massstab .knopf{color:var(--tinte)}.b-tech .massstab .knopf.voll{color:#0a1322}.b-tech .massstab .knopf:not(.voll):hover{color:var(--akzent)}
+.b-tech .ende{margin-top:56px}
 
 dialog{border:0;padding:0;background:rgba(6,12,22,.95);color:#fff;width:100%;height:100%;max-width:none;max-height:none;margin:0}
 dialog .box{position:absolute;inset:60px 12px 56px;display:grid;place-items:center}
@@ -136,11 +133,10 @@ dialog p{position:absolute;left:16px;right:16px;bottom:14px;text-align:center}
 .full:not(.dawn) .txt{padding-top:92px}
 }
 @media(max-width:760px){
-.mark b{display:none}.day{margin-inline:4px}
 .duo,.duo.flip{grid-template-columns:minmax(0,1fr)}
 .duo .zoom,.duo.flip .zoom{order:-1;margin-inline:calc(-1*max(5vw,18px));width:calc(100% + 2*max(5vw,18px))}
-section:not(.full){padding-top:104px}
-h2{font-size:42px}
+:where(.tinker) section:not(.full){padding-top:104px}
+:where(.tinker) h2,.full h2{font-size:42px}
 .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 12px}
 .cmp{grid-template-columns:minmax(0,1fr)}
 .dive img{aspect-ratio:16/10}
@@ -154,9 +150,20 @@ h2{font-size:42px}
 .zones button[aria-pressed=true]{background:var(--ink);color:#fff}
 .dinfo{grid-template-columns:minmax(0,1fr);min-height:270px;align-content:start}
 .pill{justify-self:start}
-table{font-size:14px}th,td{padding-right:8px}
+.b-tech table{font-size:14px}.b-tech th,.b-tech td{padding-right:8px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-/* Rückweg zu Speer-Yachts */
-.mark b{font-weight:500}.mark i{font-style:normal;color:var(--sun)}
-.mark img{width:46px;height:45px}
+@media(max-width:480px){.mark{display:none}}
+
+/* Startseite */
+.luken .port{position:relative;left:auto;bottom:auto;transform:none}
+.start .txt .wrap,.nacht .txt .wrap{max-width:1200px}
+.start .txt p,.nacht .txt p{max-width:44ch}
+.start .reihe{margin-top:auto}
+.full .knopf{border-color:#fff;background:rgba(14,26,45,.5);color:#fff}.full .knopf.voll{background:#fff;color:#1c2f3f}
+.full .knopf:hover{border-color:var(--sun);background:var(--sun);color:#0e1a2d}
+@media(max-width:1020px){
+.full.nacht .txt,.full.start .txt{padding-block:34px}
+.start .reihe{margin-top:16px}
+.start .knopf{border-color:#1c2f3f;background:none;color:#1c2f3f}.start .knopf.voll{background:#1c2f3f;color:#fff}
+}
+@media(prefers-reduced-motion:reduce){.tinker *,.port img{transition:none!important}}

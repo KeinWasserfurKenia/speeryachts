@@ -23,9 +23,11 @@ if (meine) {
   const zeige = () => {
     const wert = Math.min(Number(meine.max), Number(meine.value) || 0);
     form.style.display = wert > 0 ? '' : 'none';
+    // Auf der Startseite liegt dort zuerst Tinker.
+    const name = wert === Number(meine.dataset.tinker) ? 'Tinker' : 'Ihre Yacht';
     form.style.width = `${(wert / buehne.dataset.skala) * 100}%`;
     const text = eins('[data-meine-text]');
-    if (text) text.textContent = `Ihre Yacht · ${zahl(wert)} m`;
+    if (text) { text.textContent = `${name} · ${zahl(wert)} m`; text.style.marginBottom = `${(wert / buehne.dataset.skala) * 19}%`; }
     const satz = eins('[data-meine-satz]');
     if (satz) satz.textContent = `Ihre Yacht mit ${zahl(wert)} m hat ${Math.round((wert / buehne.dataset.laenge) * 100)} % der Länge von ${buehne.dataset.name}.`;
   };

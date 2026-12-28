@@ -43,6 +43,14 @@ test('alle öffentlichen Seiten antworten', async () => {
   }
 });
 
+test('Tinker ist mit dem Index verbunden, steht aber nicht darin', async () => {
+  const text = async (p) => (await hole(p)).text();
+  assert.match(await text('/'), /href="\/tinker#s4"/);
+  assert.match(await text('/tinker'), /id="planBig"[\s\S]*Neben den Großen[\s\S]*<dialog id="lb">/);
+  assert.match(await text('/vergleich?y=tinker&y=koru'), /<a href="\/tinker">Tinker<\/a>[\s\S]*36,4 m/);
+  assert.doesNotMatch(await text('/api/yachten'), /"tinker"/);
+});
+
 test('unbekannte Adressen, Pfadtricks und falsche Methoden', async () => {
   for (const s of ['/gibtsnicht', '/yachten/nein', '/api/yachten/nein', '/static/nein.css', '/static/%2e%2e%2fpackage.json', '/static/..%2f..%2fserver%2fapp.js', '/static/%E0%A4%A']) assert.equal((await hole(s)).status, 404, s);
   assert.equal((await hole('/', { method: 'DELETE' })).status, 405);
@@ -51,7 +59,7 @@ test('unbekannte Adressen, Pfadtricks und falsche Methoden', async () => {
 test('statische Dateien: komprimiert und mit ETag', async () => {
   const r = await hole('/static/css/site.css', { headers: { 'accept-encoding': 'br' } });
   assert.equal(r.headers.get('content-encoding'), 'br');
-  assert.match(await r.text(), /Archivo/);
+  assert.match(await r.text(), /Outfit/);
   assert.equal((await hole('/static/css/site.css', { headers: { 'if-none-match': r.headers.get('etag') } })).status, 304);
 });
 

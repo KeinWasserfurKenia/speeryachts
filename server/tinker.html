@@ -1,20 +1,8 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motoryacht Tinker · Speer-Yachts</title>
-<meta name="description" content="Ein Tag an Bord der Motoryacht Tinker, ein 36-Meter-Entwurf von Speer-Yachts: Renderings, Generalplan und technische Daten in zwei Varianten.">
-<link rel="icon" href="/static/img/icon.png">
-<link rel="stylesheet" href="/static/css/tinker.css">
-</head>
-<body>
-
-<header class="bar">
-  <a class="mark" href="/" aria-label="Speer-Yachts, zur Startseite"><img src="/static/img/logo.png" alt=""><b>SPEER<i>—</i>YACHTS</b></a>
+<div class="bar">
+  <a class="mark" href="#s0" aria-label="Tinker, zum Morgen">Tinker</a>
   <nav class="day" id="day" aria-label="Tageszeiten"></nav>
   <div class="ab" role="group" aria-label="Variante"><button data-v="A" aria-label="Variante A, Halbgleiter" title="Halbgleiter">A</button><button data-v="B" aria-label="Variante B, Verdränger" title="Verdränger">B</button></div>
-</header>
+</div>
 
 <section class="full dawn" id="s0">
   <img data-i="hero" alt="Die Yacht im ersten Morgenlicht auf ruhiger See">
@@ -51,7 +39,7 @@
     <button class="zoom" data-i="salon" data-cap="Salon, 16:00"><img loading="lazy" data-i="salon" alt="Salon mit Sofas, Essbereich und Wendeltreppe"></button>
     <div class="txt"><span class="time">16:00</span><h2>Einmal durchs Schiff</h2><p>Helle Eiche am Boden, Nussbaum an Möbeln und Schotten, Stoffe in Sand und Marine. Vom Salon führt der Weg am Esstisch vorbei zur Wendeltreppe, die alle drei Decks verbindet.</p></div>
   </div>
-  <div class="plan">
+  <div class="plan" id="plan">
     <h3 id="planTitle">Generalplan</h3>
     <div class="dtabs" id="dtabs" role="group" aria-label="Ansicht wählen"></div>
     <div class="stage"><div class="win" id="win"><img alt=""></div></div>
@@ -86,11 +74,8 @@
   <h3>Technische Daten</h3>
   <table id="tech"><thead><tr><th>Kennwert</th><th>A Halbgleiter</th><th>B Verdränger</th></tr></thead><tbody></tbody></table>
   <p>* A verfehlt bei Ankunft mit 10 % Treibstoff und vollem Pool knapp den Winkel des größten Hebelarms (24° statt 25°). 10 t Wasserballast oder ein leichterer Aufbau beheben das. Alle Werte stammen aus einem vereinfachten Rechenmodell und ersetzen keine Prüfung durch einen Schiffbauer.</p>
+<!-- MASSSTAB -->
+<p class="ende">Entworfen in Tinkercad, gerendert mit Blender Cycles. <a href="#s0">Zurück zum Morgen</a></p>
 </div></section>
-<footer><div class="wrap"><span>Entworfen in Tinkercad, gerendert mit Blender Cycles</span><a href="#s0">Zurück zum Morgen</a><a href="/">Speer-Yachts</a><a href="/kontakt">Kontakt</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div></footer>
 
 <dialog id="lb"><div class="box"><img id="lbi" alt=""><div class="win" id="lbw"><img alt=""></div></div><p id="lbc"></p><button class="x" id="lbx" aria-label="Schließen">×</button></dialog>
-
-<script src="/static/js/tinker.js"></script>
-</body>
-</html>

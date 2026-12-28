@@ -48,7 +48,7 @@ export function impressum({ db }) {
     ['Haftung für Inhalte', 'Die Daten im Index sind sorgfältig recherchiert. Für Vollständigkeit und Aktualität übernehmen wir keine Gewähr; Felder ohne belastbare Quelle sind als [offen] markiert.'],
     ['Haftung für Links', 'Verlinkte Quellen liegen außerhalb unseres Einflusses. Für deren Inhalte ist der jeweilige Anbieter verantwortlich. Bei Hinweisen auf Rechtsverletzungen entfernen wir Links umgehend.'],
     ['Urheberrecht', 'Texte, Silhouetten und Gestaltung von Speer-Yachts unterliegen dem Urheberrecht. Werftnamen und Yachtnamen gehören ihren jeweiligen Inhabern.'],
-    ['Bildnachweise', 'Silhouetten: eigene schematische Zeichnungen.', 'Motoryacht Tinker: eigener Entwurf in Tinkercad, eigene Renderings mit Blender.', 'Schriften: Archivo, Outfit und WindSong, SIL Open Font License 1.1.'],
+    ['Bildnachweise', 'Silhouetten: eigene schematische Zeichnungen.', 'Motoryacht Tinker: eigener Entwurf in Tinkercad, eigene Renderings mit Blender.', 'Schriften: Outfit und WindSong, SIL Open Font License 1.1.'],
   ]);
 }
 

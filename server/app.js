@@ -1,9 +1,10 @@
 import { createServer } from 'node:http';
-import { readFileSync, rmSync } from 'node:fs';
+import { rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import * as seiten from './pages.js';
+import { tinker } from './tinker.js';
 import { impressum, datenschutz } from './legal.js';
 import { ADMIN_ROUTEN, anmeldung, anmelden } from './admin.js';
 import { begrenzer, fingerabdruck, gleich, zufall } from './auth.js';
@@ -11,7 +12,6 @@ import { statisch } from './static.js';
 import { YACHTFELDER, YACHTTEXTE, THEMEN } from './db.js';
 
 const MAX_FORMULAR = 64 * 1024;
-const TINKER = readFileSync(new URL('./tinker.html', import.meta.url), 'utf8');
 
 class HttpFehler extends Error {
   constructor(status, titel, text) { super(titel); Object.assign(this, { status, titel, text }); }
@@ -71,7 +71,7 @@ const ROUTEN = [
   ['GET', /^\/methode$/, html(seiten.methode)],
   ['GET', /^\/kontakt$/, html((ctx) => seiten.kontakt(ctx))],
   ['POST', /^\/kontakt$/, kontaktSenden],
-  ['GET', /^\/tinker$/, () => ({ html: TINKER })],
+  ['GET', /^\/tinker$/, html(tinker)],
   ['GET', /^\/impressum$/, html(impressum)],
   ['GET', /^\/datenschutz$/, html(datenschutz)],
   ['GET', /^\/api\/yachten$/, apiYachten],
