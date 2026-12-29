@@ -84,7 +84,7 @@ ${flaeche('quellen', 'Quellen, eine je Zeile, gern mit Link', y.quellen, 5)}
 ${haken('hervorgehoben', 'Im Index hervorheben', y.hervorgehoben)}${haken('sichtbar', 'Auf der Website zeigen', y.sichtbar)}
 <p><small>Leere Felder erscheinen öffentlich als [offen]. Änderungen an den Daten stehen automatisch im Datenblatt unter „Änderungen“.</small></p>
 <button class="knopf voll">Speichern</button></form>
-${y.id && h`<div class="reihe">${y.sichtbar ? h`<a class="knopf klein" href="/yachten/${y.slug}">Auf der Website ansehen</a>` : null}${loeschen(ctx, `/admin/yachten/${y.id}/loeschen`, `${y.name} mit allen Änderungen endgültig löschen?`)}</div>`}`, 'yachten'), fehler.length ? 422 : 200);
+${y.id && h`<div class="reihe">${loeschen(ctx, `/admin/yachten/${y.id}/loeschen`, `${y.name} mit allen Änderungen endgültig löschen?`)}</div>`}`, 'yachten'), fehler.length ? 422 : 200);
 }
 
 const text = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').trim().slice(0, max);

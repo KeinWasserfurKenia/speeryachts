@@ -9,7 +9,7 @@ import { impressum, datenschutz } from './legal.js';
 import { ADMIN_ROUTEN, anmeldung, anmelden } from './admin.js';
 import { begrenzer, fingerabdruck, gleich, zufall } from './auth.js';
 import { statisch } from './static.js';
-import { YACHTFELDER, YACHTTEXTE, THEMEN } from './db.js';
+import { THEMEN } from './db.js';
 
 const MAX_FORMULAR = 64 * 1024;
 
@@ -28,15 +28,6 @@ async function leseFormular(req) {
   return Object.fromEntries(new URLSearchParams(Buffer.concat(teile).toString('utf8')));
 }
 
-// ---------- Öffentliche Schnittstelle ----------
-const oeffentlich = (y) => ({
-  slug: y.slug, name: y.name, werft: { slug: y.werft_slug, name: y.werft, land: y.werft_land }, laenge_m: y.laenge, antriebsart: y.antriebsart || null,
-  ...Object.fromEntries([...Object.keys(YACHTFELDER), ...Object.keys(YACHTTEXTE)].map((k) => [k, y[k] || null])), geaendert: y.geaendert,
-});
-const apiYachten = ({ db }) => ({ json: db.yachten().map(oeffentlich) });
-const apiYacht = ({ db, params }) => { const y = db.yacht(params[0]); return y ? { json: { ...oeffentlich(y), aenderungen: db.aenderungen(y.id).map(({ zeit, feld, alt, neu }) => ({ zeit, feld, alt, neu })) } } : null; };
-const apiWerften = ({ db }) => ({ json: db.werften().map(({ slug, name, land, gegruendet, standorte, beschreibung, anzahl }) => ({ slug, name, land, gegruendet: gegruendet || null, standorte: standorte || null, beschreibung: beschreibung || null, yachten: anzahl })) });
-
 function kontaktSenden(ctx) {
   const f = ctx.form;
   if (f.website) return { ort: '/kontakt?gesendet' }; // Verstecktes Feld ausgefüllt: ein Bot.
@@ -49,34 +40,26 @@ function kontaktSenden(ctx) {
   if (f.einwilligung !== '1') fehler.push('Bitte der Datenschutzerklärung zustimmen.');
   if (!fehler.length && !ctx.grenzen.kontakt(ctx.ip)) fehler.push('Sie haben gerade mehrere Nachrichten geschickt. Bitte versuchen Sie es in einer Stunde noch einmal.');
   if (fehler.length) return { html: seiten.kontakt(ctx, f, fehler), status: 422 };
-  ctx.db.neueNachricht({ thema: THEMEN[Number(f.thema)] ?? THEMEN.at(-1), name: (f.name ?? '').trim().slice(0, 120), email, yacht_id: ctx.db.yacht(f.yacht ?? '')?.id ?? null, text });
+  ctx.db.neueNachricht({ thema: THEMEN[Number(f.thema)] ?? THEMEN.at(-1), name: (f.name ?? '').trim().slice(0, 120), email, yacht_id: null, text });
   return { ort: '/kontakt?gesendet' };
 }
 
-const OEFFENTLICHE_SEITEN = ['/', '/katalog', '/werften', '/vergleich', '/tinker', '/methode', '/kontakt', '/impressum', '/datenschutz'];
-const sitemap = ({ db, basis }) => ({
-  text: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...OEFFENTLICHE_SEITEN, ...db.yachten().map((y) => `/yachten/${y.slug}`), ...db.werften().map((w) => `/werften/${w.slug}`)].map((p) => `<url><loc>${basis}${p}</loc></url>`).join('')}</urlset>\n`,
+const OEFFENTLICHE_SEITEN = ['/', '/tinker', '/kontakt', '/impressum', '/datenschutz'];
+const sitemap = ({ basis }) => ({
+  text: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${OEFFENTLICHE_SEITEN.map((p) => `<url><loc>${basis}${p}</loc></url>`).join('')}</urlset>\n`,
   typ: 'application/xml; charset=utf-8',
 });
 
 const html = (fn) => (ctx) => { const s = fn(ctx); return s && { html: s }; };
 const ROUTEN = [
   ['GET', /^\/$/, html(seiten.start)],
-  ['GET', /^\/katalog$/, html(seiten.katalog)],
-  ['GET', /^\/yachten$/, () => ({ ort: '/katalog' })],
-  ['GET', /^\/yachten\/([a-z0-9-]+)$/, html(seiten.yacht)],
-  ['GET', /^\/werften$/, html(seiten.werften)],
-  ['GET', /^\/werften\/([a-z0-9-]+)$/, html(seiten.werft)],
-  ['GET', /^\/vergleich$/, html(seiten.vergleich)],
-  ['GET', /^\/methode$/, html(seiten.methode)],
+  // Vorerst steht nur Tinker auf der Website. Alte Adressen des Index führen zur Startseite.
+  ['GET', /^\/(?:katalog|yachten|werften|vergleich|methode)(?:\/[a-z0-9-]+)?$/, () => ({ ort: '/' })],
   ['GET', /^\/kontakt$/, html((ctx) => seiten.kontakt(ctx))],
   ['POST', /^\/kontakt$/, kontaktSenden],
   ['GET', /^\/tinker$/, html(tinker)],
   ['GET', /^\/impressum$/, html(impressum)],
   ['GET', /^\/datenschutz$/, html(datenschutz)],
-  ['GET', /^\/api\/yachten$/, apiYachten],
-  ['GET', /^\/api\/yachten\/([a-z0-9-]+)$/, apiYacht],
-  ['GET', /^\/api\/werften$/, apiWerften],
   ['GET', /^\/healthz$/, ({ db }) => { db.stand(); return { text: 'ok\n', typ: 'text/plain' }; }],
   ['GET', /^\/robots\.txt$/, ({ basis }) => ({ text: `User-agent: *\nDisallow: /admin\nSitemap: ${basis}/sitemap.xml\n`, typ: 'text/plain' })],
   ['GET', /^\/sitemap\.xml$/, sitemap],

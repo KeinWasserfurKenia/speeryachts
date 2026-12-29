@@ -174,3 +174,19 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;font-siz
 }
 @media(max-width:400px){.marke{font-size:15px}.marke img{width:44px;height:43px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Startseite: nur Tinker */
+.fakten{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;text-align:center;border-block:1px solid var(--linie);padding-block:36px}
+.fakten b{display:block;font-weight:300;font-size:clamp(34px,5vw,60px);line-height:1.1}
+.fakten span{font-size:15px;color:var(--leise)}
+.varianten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+.variante{display:flex;flex-direction:column;background:var(--flaeche);text-decoration:none;color:inherit}
+.variante img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;background:#000}
+.variante>div{display:flex;flex-direction:column;gap:12px;padding:24px 28px 28px}
+.variante h3{font-size:30px}.variante h3 i{font-style:normal;color:var(--akzent);font-weight:500}
+.variante p{color:var(--text)}
+.variante dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--linie);padding-top:14px}
+.variante dt{font-size:13px;color:var(--leise)}.variante dd{font-size:22px;font-weight:400}
+.variante:hover h3{color:var(--akzent)}
+p.klein{margin-top:16px;font-size:14px;color:var(--leise)}
+@media(max-width:760px){.fakten{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.varianten{grid-template-columns:minmax(0,1fr)}}

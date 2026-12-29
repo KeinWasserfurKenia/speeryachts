@@ -16,7 +16,7 @@ export const PROFILE = {
   cat: { name: 'Katamaran', r: 0.24, d: 'M0 100 L3 70 L100 70 L96 100Z M12 70 L20 36 L80 36 L90 70Z M30 36 L36 18 L70 18 L74 36Z' },
   sail: { name: 'Segelyacht', r: 0.5, d: 'M0 100 L2 90 L100 90 L94 100Z M30 90 L34 83 L62 83 L64 90Z M24 90 L24.8 0 L25.6 90Z M49 90 L49.8 3 L50.6 90Z M73 90 L73.8 9 L74.6 90Z' },
 };
-export const THEMEN = ['Quelle für [offen]', 'Fehler melden', 'Yacht vorschlagen', 'Presse & Sonstiges'];
+export const THEMEN = ['Interesse an Tinker', 'Werft & Schiffbau', 'Presse', 'Sonstiges'];
 
 const textspalten = [...Object.keys(YACHTFELDER), ...Object.keys(YACHTTEXTE)];
 export const YACHTSPALTEN = ['name', 'werft_id', 'laenge', 'antriebsart', 'profil', 'hervorgehoben', 'sichtbar', ...textspalten];

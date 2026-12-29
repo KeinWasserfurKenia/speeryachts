@@ -33,8 +33,7 @@ async function anmelden(ip = '10.1.1.1') {
 const nachricht = { thema: '1', name: 'Kim', email: 'kim@example.org', text: 'Länge stimmt nicht', einwilligung: '1', website: '' };
 
 test('alle öffentlichen Seiten antworten', async () => {
-  const seiten = ['/', '/katalog', '/katalog?werft=feadship&antrieb=H2&sort=laenge', '/katalog?werft=gibtsnicht', '/werften', '/vergleich', '/vergleich?y=blue&y=&y=lana', '/vergleich?y=', '/tinker', '/methode', '/kontakt', '/kontakt?yacht=koru', '/impressum', '/datenschutz', '/api/yachten', '/api/werften', '/sitemap.xml', '/robots.txt', '/healthz',
-    ...db.yachten().map((y) => `/yachten/${y.slug}`), ...db.werften().map((w) => `/werften/${w.slug}`)];
+  const seiten = ['/', '/tinker', '/kontakt', '/impressum', '/datenschutz', '/sitemap.xml', '/robots.txt', '/healthz'];
   for (const s of seiten) {
     const r = await hole(s);
     assert.equal(r.status, 200, s);
@@ -43,17 +42,29 @@ test('alle öffentlichen Seiten antworten', async () => {
   }
 });
 
-test('Tinker ist mit dem Index verbunden, steht aber nicht darin', async () => {
+test('nur Tinker steht auf der Website, mit beiden Varianten', async () => {
   const text = async (p) => (await hole(p)).text();
-  assert.match(await text('/'), /href="\/tinker#s4"/);
-  assert.match(await text('/tinker'), /id="planBig"[\s\S]*id="stand"[\s\S]*Neben den Großen[\s\S]*<dialog id="lb">/);
-  assert.doesNotMatch(await text('/tinker'), /data-v="B"/);
-  assert.match(await text('/vergleich?y=tinker&y=koru'), /<a href="\/tinker">Tinker<\/a>[\s\S]*36,4 m/);
-  assert.doesNotMatch(await text('/api/yachten'), /"tinker"/);
+  const start = await text('/');
+  assert.match(start, /href="\/tinker#s4"/);
+  assert.match(start, /Halbgleiter[\s\S]*Verdränger/);
+  const tinker = await text('/tinker');
+  assert.match(tinker, /data-v="A"[\s\S]*data-v="B"[\s\S]*id="planBig"[\s\S]*id="stand"[\s\S]*id="technik"[\s\S]*<dialog id="lb">/);
+  for (const s of [start, tinker, await text('/kontakt'), await text('/impressum')]) {
+    assert.doesNotMatch(s, /href="\/(katalog|werften|vergleich|methode|yachten)/);
+    for (const y of db.yachten()) assert.ok(!s.includes(y.name), y.name);
+    for (const w of db.werften()) assert.ok(!s.includes(w.name), w.name);
+  }
+  for (const alt of ['/katalog', '/vergleich', '/werften', '/methode', '/yachten/koru', '/werften/feadship']) {
+    const r = await hole(alt, { redirect: 'manual' });
+    assert.equal(r.status, 303, alt);
+    assert.equal(r.headers.get('location'), '/', alt);
+  }
+  assert.equal((await hole('/api/yachten')).status, 404);
+  assert.doesNotMatch(await text('/sitemap.xml'), /yachten|werften|katalog/);
 });
 
 test('unbekannte Adressen, Pfadtricks und falsche Methoden', async () => {
-  for (const s of ['/gibtsnicht', '/yachten/nein', '/api/yachten/nein', '/static/nein.css', '/static/%2e%2e%2fpackage.json', '/static/..%2f..%2fserver%2fapp.js', '/static/%E0%A4%A']) assert.equal((await hole(s)).status, 404, s);
+  for (const s of ['/gibtsnicht', '/yachten/nein/mehr', '/api/yachten/nein', '/static/nein.css', '/static/%2e%2e%2fpackage.json', '/static/..%2f..%2fserver%2fapp.js', '/static/%E0%A4%A']) assert.equal((await hole(s)).status, 404, s);
   assert.equal((await hole('/', { method: 'DELETE' })).status, 405);
 });
 
@@ -71,11 +82,11 @@ test('Kontaktformular prüft, speichert und bremst', async () => {
   assert.equal((await sende('/kontakt', { ...nachricht, text: 'x'.repeat(70000) })).status, 413);
   assert.equal((await sende('/kontakt', { ...nachricht, website: 'spam' })).status, 303);
   assert.equal(db.offeneNachrichten(), 0);
-  for (let i = 0; i < 5; i++) assert.equal((await sende('/kontakt', { ...nachricht, yacht: 'koru' })).status, 303);
+  for (let i = 0; i < 5; i++) assert.equal((await sende('/kontakt', nachricht)).status, 303);
   assert.equal((await sende('/kontakt', nachricht)).status, 422);
   assert.equal((await sende('/kontakt', nachricht, { 'x-forwarded-for': '10.0.0.1, 10.0.0.2' })).status, 303);
   assert.equal(db.offeneNachrichten(), 6);
-  assert.equal(db.nachrichten(false).at(-1).yacht, 'Koru');
+  assert.equal(db.nachrichten(false).at(-1).yacht, null);
 });
 
 test('Eingaben werden im HTML maskiert', async () => {
@@ -111,15 +122,14 @@ test('Yacht anlegen, ändern, verstecken, löschen', async () => {
   assert.equal((await post('/admin/yachten/neu', { ...y, profil: 'constructor' })).status, 422);
   const ort = (await post('/admin/yachten/neu', y)).headers.get('location');
   const id = /\d+/.exec(ort)[0];
-  assert.match(await (await hole('/yachten/groesste-oese')).text(), /50,5 m[\s\S]*href="https:\/\/example.org\/a"/);
+  assert.equal(db.yachtNachId(id).laenge, 50.5);
 
   await post(`/admin/yachten/${id}`, { ...y, laenge: '52', breite: '9 m' });
-  const api = await (await hole('/api/yachten/groesste-oese')).json();
-  assert.equal(api.laenge_m, 52);
-  assert.deepEqual(api.aenderungen.map((a) => [a.feld, a.alt, a.neu]), [['Breite', '', '9 m'], ['Länge', '50.5', '52']]);
+  assert.equal(db.yachtNachId(id).laenge, 52);
+  assert.deepEqual(db.aenderungen(Number(id)).map((a) => [a.feld, a.alt, a.neu]), [['Breite', '', '9 m'], ['Länge', '50.5', '52']]);
 
   await post(`/admin/yachten/${id}`, { ...y, sichtbar: '' });
-  assert.equal((await hole('/yachten/groesste-oese')).status, 404);
+  assert.equal(db.yachtNachId(id).sichtbar, 0);
   await post(`/admin/yachten/${id}/loeschen`, {});
   assert.equal(db.yachtNachId(id), undefined);
 });
@@ -129,9 +139,10 @@ test('Werft mit Yachten lässt sich nicht löschen', async () => {
   await sende('/admin/werften/1/loeschen', { csrf }, { cookie });
   assert.ok(db.werftNachId(1));
   const ort = (await sende('/admin/werften/neu', { csrf, name: 'Neue Werft', land: 'Italien' }, { cookie })).headers.get('location');
-  assert.equal((await hole('/werften/neue-werft')).status, 200);
+  const neu = Number(/\d+/.exec(ort)[0]);
+  assert.ok(db.werftNachId(neu));
   await sende(`${ort.split('?')[0]}/loeschen`, { csrf }, { cookie });
-  assert.equal((await hole('/werften/neue-werft')).status, 404);
+  assert.equal(db.werftNachId(neu), undefined);
 });
 
 test('Impressum füllt sich aus den Einstellungen', async () => {
@@ -143,7 +154,7 @@ test('Impressum füllt sich aus den Einstellungen', async () => {
   await sende('/admin/einstellungen', { csrf, name: 'Testfirma', strasse: 'Weg 1', ort: '1010 Wien', land: 'Österreich', email: 'a@b.at', hoster: 'Oracle', behoerde: 'DSB', recht: 'at', frist: '5' }, { cookie });
   const t = await (await hole('/impressum')).text();
   assert.match(t, /Testfirma/); assert.match(t, /§ 5 ECG/); assert.doesNotMatch(t, /Platzhalter/);
-  assert.match(await (await hole('/methode')).text(), /innerhalb von 5 Werktagen/);
+  assert.match(await (await hole('/kontakt?gesendet')).text(), /innerhalb von 5 Werktagen/);
 });
 
 test('Sicherung herunterladen und Passwortwechsel beendet Sitzungen', async () => {

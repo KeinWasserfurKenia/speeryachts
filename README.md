@@ -1,6 +1,6 @@
 # Speer-Yachts
 
-Die Website „Die modernsten Yachten, alle im selben Maßstab“ mit Datenbank, Admin-Bereich und der Seite zur Motoryacht Tinker.
+Die Website der Motoryacht Tinker, des eigenen Entwurfs von Speer-Yachts, mit Datenbank und Admin-Bereich. Vorerst steht nur Tinker auf der Website, mit beiden Varianten A (Halbgleiter) und B (Verdränger).
 Ein einziger Befehl richtet alles auf einem Ubuntu-Server ein.
 
 ## Server bei Oracle einrichten
@@ -67,7 +67,7 @@ Vorher sichert er die Datenbank und startet die neue Version zur Probe. Startet 
 `/admin` bietet:
 
 - **Nachrichten** aus dem Kontaktformular lesen, beantworten, abhaken, löschen
-- **Yachten** und **Werften** anlegen, ändern, verstecken, löschen. Änderungen erscheinen automatisch im Datenblatt.
+- **Yachten** und **Werften** anlegen, ändern, verstecken, löschen. Sie erscheinen derzeit nicht auf der Website; die Daten bleiben für später erhalten.
 - **Impressum & Angaben** für die Rechtstexte und den Kontakt
 - **Konto & Sicherung:** Passwort ändern, Datenbank herunterladen
 
@@ -102,6 +102,6 @@ npm test
 | `bin/admin.js` | Passwort setzen, Datenbank sichern |
 | `setup.sh`, `deploy/` | Einrichtung auf dem Server (systemd, Caddy, Firewall, Sicherung, Update) |
 
-Öffentliche Schnittstelle (JSON): `/api/yachten`, `/api/yachten/<slug>`, `/api/werften`.
+Die früheren Seiten Katalog, Werften, Vergleich und Methode leiten zur Startseite weiter; die JSON-Schnittstelle ist abgeschaltet.
 
 Schriften: Outfit und WindSong unter der SIL Open Font License, siehe `public/fonts/`.

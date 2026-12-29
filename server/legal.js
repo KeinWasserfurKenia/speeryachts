@@ -44,10 +44,10 @@ export function impressum({ db }) {
     [at ? 'Angaben gemäß § 5 ECG und § 25 MedienG' : 'Angaben gemäß § 5 DDG', feld(e, 'name'), anschrift(e)],
     ['Kontakt', `E-Mail: ${feld(e, 'email')}`, e.telefon && `Telefon: ${e.telefon}`],
     ...(e.vertretung || e.register || e.ust_id ? [['Vertretung und Register', e.vertretung && `Vertretungsberechtigt: ${e.vertretung}`, e.register && `Registereintrag: ${e.register}`, e.ust_id && `Umsatzsteuer-ID: ${e.ust_id}`]] : []),
-    [at ? 'Medieninhaber und Blattlinie' : 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', `${feld(e, 'name')}, ${anschrift(e)}`, at && 'Speer-Yachts informiert über moderne Yachten und vergleicht sie im selben Maßstab.'],
-    ['Haftung für Inhalte', 'Die Daten im Index sind sorgfältig recherchiert. Für Vollständigkeit und Aktualität übernehmen wir keine Gewähr; Felder ohne belastbare Quelle sind als [offen] markiert.'],
+    [at ? 'Medieninhaber und Blattlinie' : 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', `${feld(e, 'name')}, ${anschrift(e)}`, at && 'Speer-Yachts stellt den Yachtentwurf Tinker vor.'],
+    ['Haftung für Inhalte', 'Die technischen Angaben zu Tinker stammen aus einem vereinfachten Rechenmodell. Für Vollständigkeit und Richtigkeit übernehmen wir keine Gewähr; sie ersetzen keine Prüfung durch einen Schiffbauer.'],
     ['Haftung für Links', 'Verlinkte Quellen liegen außerhalb unseres Einflusses. Für deren Inhalte ist der jeweilige Anbieter verantwortlich. Bei Hinweisen auf Rechtsverletzungen entfernen wir Links umgehend.'],
-    ['Urheberrecht', 'Texte, Silhouetten und Gestaltung von Speer-Yachts unterliegen dem Urheberrecht. Werftnamen und Yachtnamen gehören ihren jeweiligen Inhabern.'],
+    ['Urheberrecht', 'Texte, Renderings, Pläne und Gestaltung von Speer-Yachts unterliegen dem Urheberrecht.'],
     ['Bildnachweise', 'Silhouetten: eigene schematische Zeichnungen.', 'Motoryacht Tinker: eigener Entwurf in Tinkercad, eigene Renderings mit Blender.', 'Schriften: Outfit und WindSong, SIL Open Font License 1.1.'],
   ]);
 }
@@ -59,7 +59,7 @@ export function datenschutz({ db }) {
     ['Hosting', `Die Website läuft auf einem eigenen Server bei: ${feld(e, 'hoster')}. Grundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer Betrieb der Website).`],
     ['Aufruf der Website', 'Beim Aufruf wird Ihre IP-Adresse technisch verarbeitet, um die Seite auszuliefern. Wir führen kein Zugriffsprotokoll.', 'Zum Schutz vor Missbrauch zählen wir abgeschickte Formulare je IP-Adresse. Diese Zähler liegen nur im Arbeitsspeicher und werden nicht dauerhaft gespeichert.'],
     ['Kontaktformular', 'Angaben aus dem Kontaktformular (Name, E-Mail, Nachricht) verarbeiten wir zur Bearbeitung Ihrer Anfrage auf Grundlage von Art. 6 Abs. 1 lit. a und b DSGVO. Wir löschen sie nach Abschluss, sofern keine Aufbewahrungspflicht besteht. In Sicherungskopien können sie danach noch bis zu 14 Tage enthalten sein.'],
-    ['Cookies und Statistik', 'Für Besucher setzen wir keine Cookies und keine Statistik- oder Werbedienste ein. Ihre Wahl der hellen oder dunklen Ansicht speichert Ihr Browser lokal auf Ihrem Gerät; sie wird nicht an uns übertragen.', 'Nur bei der Anmeldung im Verwaltungsbereich wird ein technisch notwendiges Sitzungs-Cookie gesetzt.'],
+    ['Cookies und Statistik', 'Für Besucher setzen wir keine Cookies und keine Statistik- oder Werbedienste ein. Ihre Wahl der hellen oder dunklen Ansicht und der Tinker-Variante speichert Ihr Browser lokal auf Ihrem Gerät; sie wird nicht an uns übertragen.', 'Nur bei der Anmeldung im Verwaltungsbereich wird ein technisch notwendiges Sitzungs-Cookie gesetzt.'],
     ['Schriftarten', 'Alle Schriften werden vom eigenen Server geladen. Dabei werden keine Daten an Dritte übertragen.'],
     ['Ihre Rechte', 'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie auf Widerruf einer Einwilligung mit Wirkung für die Zukunft.'],
     ['Beschwerderecht', `Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthalts. Zuständig für uns: ${feld(e, 'behoerde')}.`],
