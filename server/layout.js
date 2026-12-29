@@ -33,7 +33,7 @@ ${skript && h`<script src="/static/js/${skript}.js" defer></script>`}
 <footer class="fuss dunkel"><div class="breite">
   <div><img src="/static/img/logo.png" alt="" width="72" height="70"><p>Ein eigener Entwurf und die modernsten Yachten der Welt, alle im selben Maßstab.</p>${stand && h`<small>Stand: ${stand}</small>`}</div>
   <nav aria-label="Index"><b>Index</b><a href="/katalog">Katalog</a><a href="/werften">Werften</a><a href="/vergleich">Vergleich</a></nav>
-  <nav aria-label="Tinker"><b>Tinker</b><a href="/tinker">Ein Tag an Bord</a><a href="/tinker#plan">Generalplan</a><a href="/tinker#technik">Technische Daten</a></nav>
+  <nav aria-label="Tinker"><b>Tinker</b><a href="/tinker">Ein Tag an Bord</a><a href="/tinker#plan">Generalplan</a><a href="/tinker#technik">Technische Daten</a><a href="/tinker#stand">Projektstand</a></nav>
   <nav aria-label="Über"><b>Über</b><a href="/methode">Methode</a><a href="/kontakt">Kontakt und Quellen</a></nav>
   <nav aria-label="Rechtliches"><b>Rechtliches</b><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
 </div><div class="breite zeile"><span>© ${new Date().getFullYear()} Speer-Yachts</span><span>Profile schematisch, Längen maßstäblich · Werte ohne Quelle stehen als [offen]</span></div></footer>

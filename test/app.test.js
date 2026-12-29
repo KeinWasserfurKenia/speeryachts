@@ -46,7 +46,8 @@ test('alle öffentlichen Seiten antworten', async () => {
 test('Tinker ist mit dem Index verbunden, steht aber nicht darin', async () => {
   const text = async (p) => (await hole(p)).text();
   assert.match(await text('/'), /href="\/tinker#s4"/);
-  assert.match(await text('/tinker'), /id="planBig"[\s\S]*Neben den Großen[\s\S]*<dialog id="lb">/);
+  assert.match(await text('/tinker'), /id="planBig"[\s\S]*id="stand"[\s\S]*Neben den Großen[\s\S]*<dialog id="lb">/);
+  assert.doesNotMatch(await text('/tinker'), /data-v="B"/);
   assert.match(await text('/vergleich?y=tinker&y=koru'), /<a href="\/tinker">Tinker<\/a>[\s\S]*36,4 m/);
   assert.doesNotMatch(await text('/api/yachten'), /"tinker"/);
 });

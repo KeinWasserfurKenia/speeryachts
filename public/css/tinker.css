@@ -65,11 +65,23 @@ html:has(.tinker){scroll-padding-top:64px}
 .b-sky .where{color:var(--ink)}
 .b-cabin{background:var(--night);color:var(--pale)}
 .b-cabin .where,.b-tech .where{color:#a9bac8}
+.b-stand{background:#f7f9f9;padding-block:clamp(70px,8vw,110px)}
+.b-stand h3{font-weight:300;font-size:clamp(28px,3.4vw,40px)}
+.b-stand h4{font-weight:400;font-size:19px;margin-top:44px}
+.b-stand .lead{max-width:70ch;margin-top:14px;font-size:18px}
+.schritte{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 18px}
+.schritte li{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px dashed #a9bcc4}
+.schritte li.fertig{border-top:4px solid var(--ink)}.schritte li.jetzt{border-top:4px solid #f0a35e}
+.schritte small{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
+.schritte b{font-weight:500;font-size:19px}.schritte span{font-size:15px;color:var(--soft)}
+.todo{padding-left:18px;margin-top:10px;columns:2;column-gap:40px}.todo li{padding:4px 0}
+.b-stand .hinweis{margin-top:28px;font-size:15px;color:var(--soft)}
 .b-tech{background:#0a1322;color:var(--pale);padding-block:clamp(70px,8vw,110px)}
 
 /* Tauchgang */
 .dive img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 40%}
-.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,6vw,90px);margin-top:36px}
+.cmp{max-width:620px;margin-top:36px}
+.cmp .spec li{border-color:rgba(255,255,255,.28)}
 .cmp h3{font-weight:400;font-size:17px;margin-bottom:8px}
 .row{display:grid;grid-template-columns:1.4em minmax(0,1fr) 6.2em;gap:10px;align-items:center;line-height:34px;opacity:.72}
 .row.on{opacity:1;font-weight:500}
@@ -139,6 +151,7 @@ dialog p{position:absolute;left:16px;right:16px;bottom:14px;text-align:center}
 :where(.tinker) h2,.full h2{font-size:42px}
 .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 12px}
 .cmp{grid-template-columns:minmax(0,1fr)}
+.schritte{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}.todo{columns:1}
 .dive img{aspect-ratio:16/10}
 .port,.port.l,.port.r{left:50%;width:128px;height:128px}
 .port img{width:110px;height:110px}

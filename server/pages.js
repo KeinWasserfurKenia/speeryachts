@@ -57,7 +57,7 @@ export function start({ db }) {
 </section>
 <section class="full nacht">
   <img src="/static/tinker/A/night.jpg" alt="Tinker nachts vor Anker mit leuchtendem Pool und warmen Fenstern" width="1920" height="1080" loading="lazy">
-  <div class="txt"><div class="wrap"><h2>Vor Anker</h2><p>Den Generalplan Deck für Deck öffnen, zwischen Halbgleiter und Verdränger wechseln und unter die Wasserlinie tauchen: Das geht alles an Bord.</p><div class="reihe"><a class="knopf voll" href="/tinker#s8">An Bord gehen</a><a class="knopf" href="/tinker#plan">Generalplan</a></div></div></div>
+  <div class="txt"><div class="wrap"><h2>Vor Anker</h2><p>Den Generalplan Deck für Deck öffnen, unter die Wasserlinie tauchen und sehen, wie weit der Entwurf ist: Das geht alles an Bord.</p><div class="reihe"><a class="knopf voll" href="/tinker#s8">An Bord gehen</a><a class="knopf" href="/tinker#plan">Generalplan</a></div></div></div>
 </section>`,
   });
 }
