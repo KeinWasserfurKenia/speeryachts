@@ -68,7 +68,7 @@ html:has(.tinker){scroll-padding-top:64px}
 .b-stand{background:#f7f9f9;padding-block:clamp(70px,8vw,110px)}
 .b-stand h3{font-weight:300;font-size:clamp(28px,3.4vw,40px)}
 .b-stand .lead{max-width:70ch;margin-top:14px;font-size:18px}
-.schritte{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 18px}
+.schritte{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 18px}
 .schritte li{display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px dashed #a9bcc4}
 .schritte li.fertig{border-top:4px solid var(--ink)}.schritte li.jetzt{border-top:4px solid #f0a35e}
 .schritte small{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft)}
