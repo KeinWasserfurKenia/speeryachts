@@ -8,7 +8,7 @@ ENH = len(a) > 5 and a[5] == 'enh'
 BLEND_DIR = os.environ.get('BLEND_DIR', '/home/user/speeryachts/modell')
 bpy.ops.wm.open_mainfile(filepath=os.path.join(BLEND_DIR, f'yacht_{VAR}.blend'))
 sc = bpy.context.scene
-print('warped', warp.warp_scene(bpy))
+print('warped', warp.warp_scene(bpy), 'gaps', warp.fill_lounge_gaps(bpy))
 cam = sc.camera; ocean = bpy.data.objects['Ocean']; far = bpy.data.objects['Sea_Far']; fill = bpy.data.objects['HullFill']
 wd = sc.world; sky = [n for n in wd.node_tree.nodes if n.type == 'TEX_SKY'][0]
 M_LED = bpy.data.materials['LED_Strip']

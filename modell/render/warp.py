@@ -50,3 +50,37 @@ def warp_scene(bpy):
                 r = ratio(o.location.y)
                 if r != 1.0: o.location.x = CX + (o.location.x - CX) * r; n += 1
     return n
+
+# Lücken der entfernten Lounge-Wände schließen (Modell-mm): vordere Glaswand y -118..-117, Brüstung zur Skylounge y = -79
+GAPS_X = [(-25.0, -24.0), (-6.0, -5.0)]
+def _obj(bpy, name, verts, faces, mat):
+    yacht = bpy.data.objects['Yacht']
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update(); me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    o.parent = yacht; o.matrix_parent_inverse.identity(); return o
+def _quad(x0, x1, y, z0, z1): return [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+def fill_lounge_gaps(bpy):
+    import bmesh
+    sup = bpy.data.objects['Superstructure']
+    mats = {m.name: m for m in sup.data.materials}
+    made = 0
+    # 1) Vordere Wand: Lücken füllen und innen wie außen je eine durchgehende Fläche ohne Fugen
+    for x0, x1 in GAPS_X:
+        v = [(x0, -118.0, 50.0), (x1, -118.0, 50.0), (x1, -117.0, 50.0), (x0, -117.0, 50.0), (x0, -118.0, 60.0), (x1, -118.0, 60.0), (x1, -117.0, 60.0), (x0, -117.0, 60.0)]
+        _obj(bpy, f'LoungeGap_{x0}', v, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mats['Gelcoat_White']); made += 1
+    _obj(bpy, 'LoungeWallAft', _quad(-33.4, 3.3, -116.96, 50.0, 60.0), [(3, 2, 1, 0)], mats['Gelcoat_White']); made += 1
+    _obj(bpy, 'LoungeWallInner', _quad(-33.4, 3.3, -118.04, 50.0, 60.0), [(0, 1, 2, 3)], mats['Gelcoat_White']); made += 1
+    # 2) Glasbrüstung zur Skylounge (y = -79): Lücken passgenau füllen, zweilagig wie die Nachbarpaneele, ohne Überlappung
+    glass = mats['Superstructure']
+    # Alle Brüstungspaneele, die bei z = 50 beginnen, durch eine durchgehende Scheibe ersetzen (die Front darüber bleibt)
+    bm = bmesh.new(); bm.from_mesh(sup.data)
+    def brust(f):
+        c = f.calc_center_median(); zs = [v.co.z for v in f.verts]
+        return abs(f.normal.y) > 0.9 and abs(c.y + 79.0) < 0.2 and -40 < c.x < 10 and abs(min(zs) - 50.0) < 0.3
+    sel = [f for f in bm.faces if brust(f)]
+    geom = list({e for f in sel for e in f.edges}) + list({v for f in sel for v in f.verts}) + sel
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 60.0), plane_no=(0, 0, 1))   # hohe Paneele bei 60 teilen, oberer Teil bleibt
+    low = [f for f in bm.faces if brust(f) and max(v.co.z for v in f.verts) < 60.05]
+    bmesh.ops.delete(bm, geom=low, context='FACES'); bm.to_mesh(sup.data); bm.free(); sup.data.update()
+    _obj(bpy, 'LoungeGlass', _quad(-39.0, 9.0, -79.0, 50.0, 60.0) + _quad(-39.0, 9.0, -79.0, 50.0, 60.0), [(0, 1, 2, 3), (4, 5, 6, 7)], glass); made += 1
+    return made, len(low)
