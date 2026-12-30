@@ -53,6 +53,17 @@ def warp_scene(bpy):
 
 # Lücken der entfernten Lounge-Wände schließen (Modell-mm): vordere Glaswand y -118..-117, Brüstung zur Skylounge y = -79
 GAPS_X = [(-25.0, -24.0), (-6.0, -5.0)]
+def fix_bridge(bpy):
+    """Monitore ragten durch die schräge Scheibe, die Holzwände hinter der Brücke durch die Seitenwand."""
+    n = 0
+    for o in bpy.data.objects:
+        if o.name.startswith(('ScreenBody_', 'ScreenFace_')) and o.type == 'MESH':
+            for v in o.data.vertices: v.co.y += 3.0
+            o.data.update(); n += 1
+        if o.name in ('BulkheadL', 'BulkheadR') and o.type == 'MESH':
+            for v in o.data.vertices: v.co.x = max(-38.3, min(8.3, v.co.x))
+            o.data.update(); n += 1
+    return n
 def _obj(bpy, name, verts, faces, mat):
     yacht = bpy.data.objects['Yacht']
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.update(); me.materials.append(mat)
