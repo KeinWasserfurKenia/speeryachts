@@ -11,16 +11,16 @@ const V = {
     side: "Drei Propeller und Ruder unter dem Heck", deck: "Pool 4 m breit, mit Seitendecks"
   },
   B: {
-    engine: "Variante B läuft mit zwei Motoren ruhig und sparsam, bis 16,1 Knoten.",
-    hull: "Variante B ist ein Verdränger mit Stahlrumpf: tieferes V, zwei große Propeller und ein Kiel mit 30 t Ballast, der den Schwerpunkt unten hält.",
-    pool: "Sechs Meter breit, fast von Bordwand zu Bordwand. Möglich machen das der breite Rumpf und 30 t Ballast im Kiel.",
+    engine: "Variante B läuft mit zwei Motoren ruhig und sparsam, bis 15,6 Knoten.",
+    hull: "Variante B ist ein Verdränger mit Stahlrumpf: tieferes V, zwei große Propeller und ein Kiel mit 50 t Ballast, der den Schwerpunkt unten hält.",
+    pool: "Sechs Meter breit, fast von Bordwand zu Bordwand. Möglich machen das der breite Rumpf und 50 t Ballast im Kiel.",
     spec: [["Maße","6,0 × 6,3 m"],["Wassertiefe","ca. 1,2 m"],["Füllung","ca. 45 t"],["Einstieg","2 Treppen"]],
-    roll: "Zwei Kreiselstabilisatoren dämpfen das Rollen, die Eigenrollzeit liegt bei 4,5 Sekunden.",
+    roll: "Zwei Kreiselstabilisatoren dämpfen das Rollen, die Eigenrollzeit liegt bei 4,8 Sekunden.",
     side: "Ballastkiel mittschiffs, zwei Propeller achtern", deck: "Pool 6 m breit"
   }
 };
-const CMP = [["Höchstgeschwindigkeit, Pool leer",30.7,16.1,"30,7 kn","16,1 kn"],["Reichweite bei 10 Knoten",2280,2100,"2.280 sm","2.100 sm"],["Reichweite in Marschfahrt",430,1140,"430 sm","1.140 sm"],["Tiefgang",2.06,2.38,"2,06 m","2,38 m"]];
-const TECH = [["Bauweise","Aluminium","Stahlrumpf, Aluminium-Aufbau"],["Rumpfform","Knickspant, 11–14° Aufkimmung","Knickspant, 16–22° Aufkimmung"],["Antrieb","3 × 1.939 kW","2 × 560 kW"],["Tempo mit vollem Pool","28,0 kn","15,1 kn"],["Kielballast","keiner","30 t"],["Kleinstes GM","1,67 m","0,67 m"],["IMO IS-Code 2008","bis auf einen Fall erfüllt*","erfüllt"],["Stabilisierung","2 Gyros, Seakeeper 40","2 Gyros, Seakeeper 40"]];
+const CMP = [["Höchstgeschwindigkeit, Pool leer",30.7,15.6,"30,7 kn","15,6 kn"],["Reichweite bei 10 Knoten",2280,1940,"2.280 sm","1.940 sm"],["Reichweite in Marschfahrt",430,1110,"430 sm","1.110 sm"],["Tiefgang",2.06,2.5,"2,06 m","2,50 m"]];
+const TECH = [["Bauweise","Aluminium","Stahlrumpf, Aluminium-Aufbau"],["Rumpfform","Knickspant, 11–14° Aufkimmung","Knickspant, 16–22° Aufkimmung"],["Antrieb","3 × 1.939 kW","2 × 560 kW"],["Tempo mit vollem Pool","28,0 kn","14,7 kn"],["Kielballast","keiner","50 t"],["Kleinstes GM","1,67 m","0,79 m"],["IMO IS-Code 2008","bis auf einen Fall erfüllt*","erfüllt"],["Stabilisierung","2 Gyros, Seakeeper 40","2 Gyros, Seakeeper 40"]];
 let v = "A";
 try { if (localStorage.getItem("tinkerVar") === "B") v = "B"; } catch (e) {}
 const src = n => `/static/tinker/${v}/${n}.${n === "hull" ? "webp" : "jpg"}`;

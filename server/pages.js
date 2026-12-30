@@ -7,7 +7,7 @@ const STUNDEN = [[1, '07:30', 'Brücke', 'bridge'], [4, '13:00', 'Pool', 'pool']
 const FAKTEN = [['36,4 m', 'Länge über alles'], ['7,5 m', 'Breite des Rumpfs'], ['3', 'Decks, eine Wendeltreppe'], ['8 + 4', 'Gäste und Crew']];
 const VARIANTEN = [
   ['A', 'Halbgleiter', 'Aluminium, flacher Boden, scharfe Kimmkante und drei Propeller: gebaut, um sich aus dem Wasser zu heben. Alternativ mit Wasserstrahlantrieb, dann bis etwa 32,5 kn.', [['30,7 kn', 'Höchstgeschwindigkeit'], ['430 sm', 'Reichweite Marschfahrt'], ['4 m', 'Poolbreite']]],
-  ['B', 'Verdränger', 'Stahlrumpf mit tieferem V, zwei großen Propellern und 30 t Ballast im Kiel: ruhig, sparsam und weit.', [['16,1 kn', 'Höchstgeschwindigkeit'], ['1.140 sm', 'Reichweite Marschfahrt'], ['6 m', 'Poolbreite']]],
+  ['B', 'Verdränger', 'Stahlrumpf mit tieferem V, zwei großen Propellern und 50 t Ballast im Kiel: ruhig, sparsam und weit.', [['15,6 kn', 'Höchstgeschwindigkeit'], ['1.110 sm', 'Reichweite Marschfahrt'], ['6 m', 'Poolbreite']]],
 ];
 
 export function start() {
