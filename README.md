@@ -67,7 +67,7 @@ Vorher sichert er die Datenbank und startet die neue Version zur Probe. Startet 
 `/admin` bietet:
 
 - **Nachrichten** aus dem Kontaktformular lesen, beantworten, abhaken, löschen
-- **Yachten** und **Werften** anlegen, ändern, verstecken, löschen. Sie erscheinen derzeit nicht auf der Website; die Daten bleiben für später erhalten.
+- **Übersicht** mit neuen Nachrichten und Links zu allen Seiten der Website
 - **Impressum & Angaben** für die Rechtstexte und den Kontakt
 - **Konto & Sicherung:** Passwort ändern, Datenbank herunterladen
 

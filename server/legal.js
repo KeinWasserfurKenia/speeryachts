@@ -16,7 +16,7 @@ export const EINSTELLUNGEN = {
   ust_id: { name: 'Umsatzsteuer-ID (falls vorhanden)' },
   hoster: { name: 'Hosting-Anbieter und Sitz', pflicht: true },
   behoerde: { name: 'Zuständige Datenschutzbehörde', pflicht: true },
-  frist: { name: 'Bearbeitungsfrist für Hinweise in Werktagen', typ: 'number' },
+  frist: { name: 'Antwortfrist für Nachrichten in Werktagen', typ: 'number' },
 };
 export const fehlend = (e) => Object.entries(EINSTELLUNGEN).filter(([k, f]) => f.pflicht && !e[k]).map(([, f]) => f.name);
 

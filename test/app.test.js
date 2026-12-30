@@ -98,51 +98,23 @@ test('Eingaben werden im HTML maskiert', async () => {
 });
 
 test('Admin ist nur mit Anmeldung und CSRF-Token erreichbar', async () => {
-  for (const s of ['/admin', '/admin/yachten', '/admin/sicherung', '/admin/konto']) assert.equal((await hole(s)).headers.get('location'), '/admin/anmelden', s);
-  assert.equal((await sende('/admin/yachten/1/loeschen', {})).headers.get('location'), '/admin/anmelden');
+  for (const s of ['/admin', '/admin/nachrichten', '/admin/sicherung', '/admin/konto']) assert.equal((await hole(s)).headers.get('location'), '/admin/anmelden', s);
+  assert.equal((await sende('/admin/nachrichten/1/loeschen', {})).headers.get('location'), '/admin/anmelden');
   assert.equal((await sende('/admin/anmelden', { benutzer: 'admin', passwort: 'falsch' })).status, 401);
   assert.equal((await sende('/admin/anmelden', { benutzer: 'niemand', passwort: 'falsch' })).status, 401);
   const { cookie, r } = await anmelden();
   assert.match(r.headers.get('set-cookie'), /HttpOnly; SameSite=Strict; Max-Age=\d+; Secure/);
-  assert.equal((await sende('/admin/yachten/1/loeschen', { csrf: 'falsch' }, { cookie })).status, 403);
-  assert.ok(db.yachtNachId(1));
+  assert.equal((await sende('/admin/nachrichten/1/loeschen', { csrf: 'falsch' }, { cookie })).status, 403);
+  const uebersicht = await (await hole('/admin', { headers: { cookie } })).text();
+  assert.match(uebersicht, /href="\/tinker"/);
+  assert.doesNotMatch(uebersicht, /\/admin\/(yachten|werften)/);
+  for (const s of ['/admin/yachten', '/admin/werften/1']) assert.equal((await hole(s, { headers: { cookie } })).status, 404, s);
 });
 
 test('zu viele Anmeldeversuche werden gebremst', async () => {
   let r;
   for (let i = 0; i < 11; i++) r = await sende('/admin/anmelden', { benutzer: 'admin', passwort: 'x' }, { 'x-forwarded-for': '10.9.9.9' });
   assert.equal(r.status, 429);
-});
-
-test('Yacht anlegen, ändern, verstecken, löschen', async () => {
-  const { cookie, csrf } = await anmelden('10.1.1.3');
-  const post = (p, w) => sende(p, { csrf, ...w }, { cookie });
-  const y = { name: 'Größte Öse', werft_id: '1', laenge: '50,5', profil: 'motor', sichtbar: '1', quellen: 'Werft, 2024: https://example.org/a' };
-  assert.equal((await post('/admin/yachten/neu', { ...y, laenge: 'viel' })).status, 422);
-  assert.equal((await post('/admin/yachten/neu', { ...y, profil: 'constructor' })).status, 422);
-  const ort = (await post('/admin/yachten/neu', y)).headers.get('location');
-  const id = /\d+/.exec(ort)[0];
-  assert.equal(db.yachtNachId(id).laenge, 50.5);
-
-  await post(`/admin/yachten/${id}`, { ...y, laenge: '52', breite: '9 m' });
-  assert.equal(db.yachtNachId(id).laenge, 52);
-  assert.deepEqual(db.aenderungen(Number(id)).map((a) => [a.feld, a.alt, a.neu]), [['Breite', '', '9 m'], ['Länge', '50.5', '52']]);
-
-  await post(`/admin/yachten/${id}`, { ...y, sichtbar: '' });
-  assert.equal(db.yachtNachId(id).sichtbar, 0);
-  await post(`/admin/yachten/${id}/loeschen`, {});
-  assert.equal(db.yachtNachId(id), undefined);
-});
-
-test('Werft mit Yachten lässt sich nicht löschen', async () => {
-  const { cookie, csrf } = await anmelden('10.1.1.4');
-  await sende('/admin/werften/1/loeschen', { csrf }, { cookie });
-  assert.ok(db.werftNachId(1));
-  const ort = (await sende('/admin/werften/neu', { csrf, name: 'Neue Werft', land: 'Italien' }, { cookie })).headers.get('location');
-  const neu = Number(/\d+/.exec(ort)[0]);
-  assert.ok(db.werftNachId(neu));
-  await sende(`${ort.split('?')[0]}/loeschen`, { csrf }, { cookie });
-  assert.equal(db.werftNachId(neu), undefined);
 });
 
 test('Impressum füllt sich aus den Einstellungen', async () => {
